@@ -83,11 +83,20 @@ B3_API b3JointEvents b3World_GetJointEvents( b3WorldId worldId );
 B3_API b3TreeStats b3World_OverlapAABB( b3WorldId worldId, b3AABB aabb, b3QueryFilter filter,
 										b3OverlapResultFcn* fcn, void* context );
 
+/// b3World_OverlapAABB restricted to broad-phase trees selected by bodyTypeMask (bit i = 1 << b3BodyType).
+B3_API b3TreeStats b3World_OverlapAABBMasked( b3WorldId worldId, b3AABB aabb, b3QueryFilter filter, uint8_t bodyTypeMask,
+											  b3OverlapResultFcn* fcn, void* context );
+
 /// Overlap test for all shapes that overlap the provided shape proxy. The proxy points are relative
 /// to the world origin, which lets the query stay precise far from the world origin.
 B3_API b3TreeStats b3World_OverlapShape( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy,
 										 b3QueryFilter filter, b3OverlapResultFcn* fcn,
 										 void* context );
+
+/// b3World_OverlapShape restricted to broad-phase trees selected by bodyTypeMask (bit i = 1 << b3BodyType).
+B3_API b3TreeStats b3World_OverlapShapeMasked( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy,
+											   b3QueryFilter filter, uint8_t bodyTypeMask, b3OverlapResultFcn* fcn,
+											   void* context );
 
 /// Cast a ray into the world to collect shapes in the path of the ray.
 /// Your callback function controls whether you get the closest point, any point, or n-points.
@@ -103,6 +112,10 @@ B3_API b3TreeStats b3World_OverlapShape( b3WorldId worldId, b3Pos origin, const 
 B3_API b3TreeStats b3World_CastRay( b3WorldId worldId, b3Pos origin, b3Vec3 translation,
 									b3QueryFilter filter, b3CastResultFcn* fcn, void* context );
 
+/// b3World_CastRay restricted to broad-phase trees selected by bodyTypeMask (bit i = 1 << b3BodyType).
+B3_API b3TreeStats b3World_CastRayMasked( b3WorldId worldId, b3Pos origin, b3Vec3 translation,
+										  b3QueryFilter filter, uint8_t bodyTypeMask, b3CastResultFcn* fcn, void* context );
+
 /// Cast a ray into the world to collect the closest hit. This is a convenience function. Ignores
 /// initial overlap. This is less general than b3World_CastRay() and does not allow for custom
 /// filtering. Ignores back-side collision on meshes and height-fields.
@@ -117,6 +130,11 @@ B3_API b3RayResult b3World_CastRayClosest( b3WorldId worldId, b3Pos origin, b3Ve
 B3_API b3TreeStats b3World_CastShape( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy,
 									  b3Vec3 translation, b3QueryFilter filter,
 									  b3CastResultFcn* fcn, void* context );
+
+/// b3World_CastShape restricted to broad-phase trees selected by bodyTypeMask (bit i = 1 << b3BodyType).
+B3_API b3TreeStats b3World_CastShapeMasked( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy,
+											b3Vec3 translation, b3QueryFilter filter, uint8_t bodyTypeMask,
+											b3CastResultFcn* fcn, void* context );
 
 /// Cast a capsule mover through the world. This is a special shape cast that handles sliding along
 /// other shapes while reducing clipping. This is not a good source of information about what the

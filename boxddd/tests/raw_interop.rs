@@ -156,3 +156,104 @@ fn scoped_guard_and_owning_parts_preserve_safe_handle_authority() {
     assert_eq!(world.contains_joint(joint), Ok(true));
     drop(other_world);
 }
+
+#[test]
+fn masked_broadphase_queries_skip_excluded_trees_and_stop_early() {
+    use boxddd_sys::ffi;
+    let mut world = foundation().create_world(foundation().world_def()).unwrap();
+    let static_body = world
+        .create_body(
+            foundation()
+                .body_def_builder()
+                .body_type(BodyType::Static)
+                .position([0.0, 0.0, 0.0])
+                .build()
+                .unwrap(),
+        )
+        .unwrap();
+    let dynamic_body = world
+        .create_body(
+            foundation()
+                .body_def_builder()
+                .body_type(BodyType::Dynamic)
+                .position([0.0, 0.0, 0.0])
+                .build()
+                .unwrap(),
+        )
+        .unwrap();
+    let s_shape = world
+        .create_sphere_shape(static_body, &foundation().shape_def(), &Sphere::new(Vec3::ZERO, 0.5))
+        .unwrap();
+    let d_shape = world
+        .create_sphere_shape(dynamic_body, &foundation().shape_def(), &Sphere::new(Vec3::ZERO, 0.5))
+        .unwrap();
+
+    let (raw_world, raw_s, raw_d) = unsafe {
+        let g = raw::world_raw_guard(&mut world).unwrap();
+        (g.world_id(), g.shape_id(s_shape).unwrap(), g.shape_id(d_shape).unwrap())
+    };
+    let qf = unsafe { ffi::b3DefaultQueryFilter() };
+    let aabb = ffi::b3AABB {
+        lowerBound: ffi::b3Vec3 { x: -1.0, y: -1.0, z: -1.0 },
+        upperBound: ffi::b3Vec3 { x: 1.0, y: 1.0, z: 1.0 },
+    };
+    unsafe extern "C" fn collect_all(id: ffi::b3ShapeId, ctx: *mut c_void) -> bool {
+        let v = unsafe { &mut *(ctx as *mut Vec<i32>) };
+        v.push(id.index1);
+        true
+    }
+    unsafe extern "C" fn stop_first(id: ffi::b3ShapeId, ctx: *mut c_void) -> bool {
+        let v = unsafe { &mut *(ctx as *mut Vec<i32>) };
+        v.push(id.index1);
+        false
+    }
+
+    // Static-only mask (bit 0) hits only static shape; dynamic-only (bit 2) hits only dynamic.
+    let mut hits = Vec::<i32>::new();
+    unsafe {
+        ffi::b3World_OverlapAABBMasked(raw_world, aabb, qf, 1 << 0, Some(collect_all), (&mut hits as *mut Vec<i32>).cast());
+    }
+    assert_eq!(hits, vec![raw_s.index1]);
+
+    hits.clear();
+    unsafe {
+        ffi::b3World_OverlapAABBMasked(raw_world, aabb, qf, 1 << 2, Some(collect_all), (&mut hits as *mut Vec<i32>).cast());
+    }
+    assert_eq!(hits, vec![raw_d.index1]);
+
+    // Returning false stops across trees too (does not visit dynamic after stopping in static).
+    hits.clear();
+    unsafe {
+        ffi::b3World_OverlapAABBMasked(raw_world, aabb, qf, 0x7, Some(stop_first), (&mut hits as *mut Vec<i32>).cast());
+    }
+    assert_eq!(hits.len(), 1);
+
+    // CastRayMasked with static-only mask skips dynamic body.
+    unsafe extern "C" fn ray_cb(
+        id: ffi::b3ShapeId,
+        _p: ffi::b3Pos,
+        _n: ffi::b3Vec3,
+        fraction: f32,
+        _mat: u64,
+        _tri: i32,
+        _child: i32,
+        ctx: *mut c_void,
+    ) -> f32 {
+        let v = unsafe { &mut *(ctx as *mut Vec<i32>) };
+        v.push(id.index1);
+        fraction
+    }
+    hits.clear();
+    unsafe {
+        ffi::b3World_CastRayMasked(
+            raw_world,
+            ffi::b3Vec3 { x: 0.0, y: 2.0, z: 0.0 },
+            ffi::b3Vec3 { x: 0.0, y: -4.0, z: 0.0 },
+            qf,
+            1 << 0,
+            Some(ray_cb),
+            (&mut hits as *mut Vec<i32>).cast(),
+        );
+    }
+    assert_eq!(hits, vec![raw_s.index1]);
+}

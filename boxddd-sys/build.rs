@@ -412,7 +412,12 @@ fn build_box3d_from_source(config: &BuildConfig) {
         add_msvc_c_standard_flag(&mut build);
     } else {
         build.flag_if_supported("-std=c17");
-        build.flag_if_supported("-ffp-contract=off");
+        if cfg!(feature = "fast-fma") {
+            build.flag_if_supported("-ffp-contract=fast");
+            build.define("BOX3D_FAST_FMA", None);
+        } else {
+            build.flag_if_supported("-ffp-contract=off");
+        }
         build.debug(config.is_debug());
         build.opt_level(config.c_opt_level());
         if config.target_os == "linux" {

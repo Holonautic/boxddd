@@ -2688,6 +2688,7 @@ typedef struct WorldQueryContext
 	b3OverlapResultFcn* fcn;
 	b3QueryFilter filter;
 	void* userContext;
+	bool stopped;
 } WorldQueryContext;
 
 static bool TreeQueryCallback( int proxyId, uint64_t userData, void* context )
@@ -2710,10 +2711,20 @@ static bool TreeQueryCallback( int proxyId, uint64_t userData, void* context )
 
 	b3ShapeId id = { shapeId + 1, world->worldId, shape->generation };
 	bool result = worldContext->fcn( id, worldContext->userContext );
+	if ( result == false )
+	{
+		worldContext->stopped = true;
+	}
 	return result;
 }
 
 b3TreeStats b3World_OverlapAABB( b3WorldId worldId, b3AABB aabb, b3QueryFilter filter, b3OverlapResultFcn* fcn, void* context )
+{
+	return b3World_OverlapAABBMasked( worldId, aabb, filter, ( 1u << b3_bodyTypeCount ) - 1u, fcn, context );
+}
+
+b3TreeStats b3World_OverlapAABBMasked( b3WorldId worldId, b3AABB aabb, b3QueryFilter filter, uint8_t bodyTypeMask,
+									   b3OverlapResultFcn* fcn, void* context )
 {
 	b3TreeStats treeStats = { 0 };
 
@@ -2738,15 +2749,24 @@ b3TreeStats b3World_OverlapAABB( b3WorldId worldId, b3AABB aabb, b3QueryFilter f
 		context = &recWriter;
 	}
 
-	WorldQueryContext worldContext = { world, fcn, filter, context };
+	WorldQueryContext worldContext = { world, fcn, filter, context, false };
 
 	for ( int i = 0; i < b3_bodyTypeCount; ++i )
 	{
+		if ( ( bodyTypeMask & ( 1u << i ) ) == 0 )
+		{
+			continue;
+		}
 		b3TreeStats treeResult =
 			b3DynamicTree_Query( world->broadPhase.trees + i, aabb, filter.maskBits, false, TreeQueryCallback, &worldContext );
 
 		treeStats.nodeVisits += treeResult.nodeVisits;
 		treeStats.leafVisits += treeResult.leafVisits;
+
+		if ( worldContext.stopped )
+		{
+			break;
+		}
 	}
 
 	if ( world->recording != NULL )
@@ -2767,6 +2787,7 @@ typedef struct WorldOverlapContext
 	b3ShapeProxy proxy;
 	b3Pos origin;
 	void* userContext;
+	bool stopped;
 } WorldOverlapContext;
 
 static bool b3TreeOverlapCallback( int proxyId, uint64_t userData, void* context )
@@ -2799,11 +2820,21 @@ static bool b3TreeOverlapCallback( int proxyId, uint64_t userData, void* context
 
 	b3ShapeId id = { shape->id + 1, world->worldId, shape->generation };
 	bool result = worldContext->fcn( id, worldContext->userContext );
+	if ( result == false )
+	{
+		worldContext->stopped = true;
+	}
 	return result;
 }
 
 b3TreeStats b3World_OverlapShape( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy, b3QueryFilter filter,
 								  b3OverlapResultFcn* fcn, void* context )
+{
+	return b3World_OverlapShapeMasked( worldId, origin, proxy, filter, ( 1u << b3_bodyTypeCount ) - 1u, fcn, context );
+}
+
+b3TreeStats b3World_OverlapShapeMasked( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy, b3QueryFilter filter,
+										uint8_t bodyTypeMask, b3OverlapResultFcn* fcn, void* context )
 {
 	b3TreeStats treeStats = { 0 };
 
@@ -2832,16 +2863,25 @@ b3TreeStats b3World_OverlapShape( b3WorldId worldId, b3Pos origin, const b3Shape
 	// Bound the proxy in origin relative space then lift to a conservative world float box
 	b3AABB aabb = b3OffsetAABB( b3MakeAABB( proxy->points, proxy->count, proxy->radius ), origin );
 	WorldOverlapContext worldContext = {
-		world, fcn, filter, *proxy, origin, context,
+		world, fcn, filter, *proxy, origin, context, false,
 	};
 
 	for ( int i = 0; i < b3_bodyTypeCount; ++i )
 	{
+		if ( ( bodyTypeMask & ( 1u << i ) ) == 0 )
+		{
+			continue;
+		}
 		b3TreeStats treeResult = b3DynamicTree_Query( world->broadPhase.trees + i, aabb, filter.maskBits, false,
 													  b3TreeOverlapCallback, &worldContext );
 
 		treeStats.nodeVisits += treeResult.nodeVisits;
 		treeStats.leafVisits += treeResult.leafVisits;
+
+		if ( worldContext.stopped )
+		{
+			break;
+		}
 	}
 
 	if ( world->recording != NULL )
@@ -3022,6 +3062,12 @@ static float RayCastCallback( const b3RayCastInput* input, int proxyId, uint64_t
 b3TreeStats b3World_CastRay( b3WorldId worldId, b3Pos origin, b3Vec3 translation, b3QueryFilter filter, b3CastResultFcn* fcn,
 							 void* context )
 {
+	return b3World_CastRayMasked( worldId, origin, translation, filter, ( 1u << b3_bodyTypeCount ) - 1u, fcn, context );
+}
+
+b3TreeStats b3World_CastRayMasked( b3WorldId worldId, b3Pos origin, b3Vec3 translation, b3QueryFilter filter,
+								   uint8_t bodyTypeMask, b3CastResultFcn* fcn, void* context )
+{
 	b3TreeStats treeStats = { 0 };
 
 	b3World* world = b3GetUnlockedWorldFromId( worldId );
@@ -3055,6 +3101,10 @@ b3TreeStats b3World_CastRay( b3WorldId worldId, b3Pos origin, b3Vec3 translation
 
 	for ( int i = 0; i < b3_bodyTypeCount; ++i )
 	{
+		if ( ( bodyTypeMask & ( 1u << i ) ) == 0 )
+		{
+			continue;
+		}
 		b3TreeStats treeResult =
 			b3DynamicTree_RayCast( world->broadPhase.trees + i, &input, filter.maskBits, false, RayCastCallback, &worldContext );
 		treeStats.nodeVisits += treeResult.nodeVisits;
@@ -3222,6 +3272,12 @@ static float b3ShapeCastCallback( const b3BoxCastInput* input, int proxyId, uint
 b3TreeStats b3World_CastShape( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy, b3Vec3 translation,
 							   b3QueryFilter filter, b3CastResultFcn* fcn, void* context )
 {
+	return b3World_CastShapeMasked( worldId, origin, proxy, translation, filter, ( 1u << b3_bodyTypeCount ) - 1u, fcn, context );
+}
+
+b3TreeStats b3World_CastShapeMasked( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy, b3Vec3 translation,
+									 b3QueryFilter filter, uint8_t bodyTypeMask, b3CastResultFcn* fcn, void* context )
+{
 	b3TreeStats treeStats = { 0 };
 
 	b3World* world = b3GetUnlockedWorldFromId( worldId );
@@ -3268,6 +3324,10 @@ b3TreeStats b3World_CastShape( b3WorldId worldId, b3Pos origin, const b3ShapePro
 
 	for ( int i = 0; i < b3_bodyTypeCount; ++i )
 	{
+		if ( ( bodyTypeMask & ( 1u << i ) ) == 0 )
+		{
+			continue;
+		}
 		b3TreeStats treeResult = b3DynamicTree_BoxCast( world->broadPhase.trees + i, &treeInput, filter.maskBits, false,
 														b3ShapeCastCallback, &worldContext );
 		treeStats.nodeVisits += treeResult.nodeVisits;

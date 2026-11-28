@@ -4243,6 +4243,17 @@ unsafe extern "C" {
     ) -> b3TreeStats;
 }
 unsafe extern "C" {
+    /// Overlap test restricted to broad-phase trees selected by bodyTypeMask.
+    pub fn b3World_OverlapAABBMasked(
+        worldId: b3WorldId,
+        aabb: b3AABB,
+        filter: b3QueryFilter,
+        bodyTypeMask: u8,
+        fcn: b3OverlapResultFcn,
+        context: *mut ::std::os::raw::c_void,
+    ) -> b3TreeStats;
+}
+unsafe extern "C" {
     /** Overlap test for all shapes that overlap the provided shape proxy. The proxy points are relative
  to the world origin, which lets the query stay precise far from the world origin.*/
     pub fn b3World_OverlapShape(
@@ -4250,6 +4261,18 @@ unsafe extern "C" {
         origin: b3Pos,
         proxy: *const b3ShapeProxy,
         filter: b3QueryFilter,
+        fcn: b3OverlapResultFcn,
+        context: *mut ::std::os::raw::c_void,
+    ) -> b3TreeStats;
+}
+unsafe extern "C" {
+    /// Overlap test restricted to broad-phase trees selected by bodyTypeMask.
+    pub fn b3World_OverlapShapeMasked(
+        worldId: b3WorldId,
+        origin: b3Pos,
+        proxy: *const b3ShapeProxy,
+        filter: b3QueryFilter,
+        bodyTypeMask: u8,
         fcn: b3OverlapResultFcn,
         context: *mut ::std::os::raw::c_void,
     ) -> b3TreeStats;
@@ -4275,6 +4298,18 @@ unsafe extern "C" {
     ) -> b3TreeStats;
 }
 unsafe extern "C" {
+    /// Cast a ray restricted to broad-phase trees selected by bodyTypeMask.
+    pub fn b3World_CastRayMasked(
+        worldId: b3WorldId,
+        origin: b3Pos,
+        translation: b3Vec3,
+        filter: b3QueryFilter,
+        bodyTypeMask: u8,
+        fcn: b3CastResultFcn,
+        context: *mut ::std::os::raw::c_void,
+    ) -> b3TreeStats;
+}
+unsafe extern "C" {
     /** Cast a ray into the world to collect the closest hit. This is a convenience function. Ignores initial overlap.
  This is less general than b3World_CastRay() and does not allow for custom filtering.*/
     pub fn b3World_CastRayClosest(
@@ -4295,6 +4330,19 @@ unsafe extern "C" {
         proxy: *const b3ShapeProxy,
         translation: b3Vec3,
         filter: b3QueryFilter,
+        fcn: b3CastResultFcn,
+        context: *mut ::std::os::raw::c_void,
+    ) -> b3TreeStats;
+}
+unsafe extern "C" {
+    /// Cast a shape restricted to broad-phase trees selected by bodyTypeMask.
+    pub fn b3World_CastShapeMasked(
+        worldId: b3WorldId,
+        origin: b3Pos,
+        proxy: *const b3ShapeProxy,
+        translation: b3Vec3,
+        filter: b3QueryFilter,
+        bodyTypeMask: u8,
         fcn: b3CastResultFcn,
         context: *mut ::std::os::raw::c_void,
     ) -> b3TreeStats;

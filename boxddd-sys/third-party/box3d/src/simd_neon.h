@@ -73,10 +73,14 @@ static inline b3FloatW4 b3SqrtW4( b3FloatW4 a )
 	return vsqrtq_f32( a );
 }
 
-// Cannot use real FMA because it doesn't match the non-SIMD path
+// Real FMA is opt-in via BOX3D_FAST_FMA (disabled by default for cross-arch determinism).
 static inline b3FloatW4 b3MulAddW4( b3FloatW4 a, b3FloatW4 b, b3FloatW4 c )
 {
+#if defined( BOX3D_FAST_FMA ) && ( defined( __aarch64__ ) || defined( _M_ARM64 ) )
+	return vfmaq_f32( a, b, c );
+#else
 	return vaddq_f32( a, vmulq_f32( b, c ) );
+#endif
 }
 
 static inline b3FloatW4 b3MinW4( b3FloatW4 a, b3FloatW4 b )
@@ -163,8 +167,12 @@ static inline int b3MoveMaskW4( b3FloatW4 mask )
 {
 	const int32_t shifts[4] = { 0, 1, 2, 3 };
 	uint32x4_t bits = vshlq_u32( vshrq_n_u32( vreinterpretq_u32_f32( mask ), 31 ), vld1q_s32( shifts ) );
+#if defined( __aarch64__ ) || defined( _M_ARM64 )
+	return (int)vaddvq_u32( bits );
+#else
 	uint32x2_t p = vorr_u32( vget_low_u32( bits ), vget_high_u32( bits ) );
 	return (int)( vget_lane_u32( p, 0 ) | vget_lane_u32( p, 1 ) );
+#endif
 }
 
 // component-wise returns mask ? b : a
