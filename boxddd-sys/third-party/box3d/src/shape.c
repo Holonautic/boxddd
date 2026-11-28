@@ -217,7 +217,7 @@ static b3Shape* b3CreateShapeInternal( b3World* world, b3Body* body, b3WorldTran
 	if ( body->setIndex != b3_disabledSet )
 	{
 		b3BodyType proxyType = body->type;
-		bool forcePairCreation = def->invokeContactCreation && shape->type != b3_compoundShape;
+		bool forcePairCreation = def->invokeContactCreation;
 		b3CreateShapeProxy( world, shape, proxyType, bodyTransform, forcePairCreation );
 	}
 

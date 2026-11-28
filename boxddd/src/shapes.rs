@@ -1281,6 +1281,12 @@ impl MeshData {
     /// to mark the edges on a terrain piece's border (`B3_SEAM_TRIANGLE` in
     /// the patched `mesh_contact.c`). Nothing without edge flags.
     pub fn edit_edge_flags(&mut self, edit: impl FnOnce(&[Vec3], &[[i32; 3]], &mut [u8])) {
+        const {
+            assert!(std::mem::size_of::<Vec3>() == std::mem::size_of::<ffi::b3Vec3>());
+            assert!(std::mem::align_of::<Vec3>() == std::mem::align_of::<ffi::b3Vec3>());
+            assert!(std::mem::size_of::<[i32; 3]>() == std::mem::size_of::<ffi::b3MeshTriangle>());
+            assert!(std::mem::align_of::<[i32; 3]>() == std::mem::align_of::<ffi::b3MeshTriangle>());
+        }
         let Some(inner) = self.inner.as_ref() else { return };
         let raw = inner.raw.as_ptr();
         unsafe {
@@ -1289,12 +1295,19 @@ impl MeshData {
                 return;
             }
             let base = raw.cast::<u8>();
-            let vertices = std::slice::from_raw_parts(base.add(mesh.vertexOffset as usize).cast::<ffi::b3Vec3>(), mesh.vertexCount as usize);
-            let triangles = std::slice::from_raw_parts(base.add(mesh.triangleOffset as usize).cast::<ffi::b3MeshTriangle>(), mesh.triangleCount as usize);
-            let flags = std::slice::from_raw_parts_mut(base.add(mesh.flagsOffset as usize), mesh.triangleCount as usize);
-            let vertices: Vec<Vec3> = vertices.iter().map(|v| Vec3::new(v.x, v.y, v.z)).collect();
-            let triangles: Vec<[i32; 3]> = triangles.iter().map(|t| [t.index1, t.index2, t.index3]).collect();
-            edit(&vertices, &triangles, flags);
+            let vertices = std::slice::from_raw_parts(
+                base.add(mesh.vertexOffset as usize).cast::<Vec3>(),
+                mesh.vertexCount as usize,
+            );
+            let triangles = std::slice::from_raw_parts(
+                base.add(mesh.triangleOffset as usize).cast::<[i32; 3]>(),
+                mesh.triangleCount as usize,
+            );
+            let flags = std::slice::from_raw_parts_mut(
+                base.add(mesh.flagsOffset as usize),
+                mesh.triangleCount as usize,
+            );
+            edit(vertices, triangles, flags);
         }
     }
     #[inline]
@@ -1377,16 +1390,17 @@ impl MeshData {
             }
         }
 
-        let mut vertices: Vec<ffi::b3Vec3> =
-            vertices.iter().map(|vertex| vertex.into_raw()).collect();
-        let mut indices = indices.to_vec();
-        let mut materials = material_indices.map(<[u8]>::to_vec);
+        const {
+            assert!(std::mem::size_of::<Vec3>() == std::mem::size_of::<ffi::b3Vec3>());
+            assert!(std::mem::align_of::<Vec3>() == std::mem::align_of::<ffi::b3Vec3>());
+        }
+        // `b3CreateMesh` copies vertices, indices, and material indices into its own buffers
+        // without mutating `def->vertices`, `def->indices`, or `def->materialIndices`.
         let def = ffi::b3MeshDef {
-            vertices: vertices.as_mut_ptr(),
-            indices: indices.as_mut_ptr(),
-            materialIndices: materials
-                .as_mut()
-                .map_or(std::ptr::null_mut(), |materials| materials.as_mut_ptr()),
+            vertices: vertices.as_ptr().cast::<ffi::b3Vec3>().cast_mut(),
+            indices: indices.as_ptr().cast_mut(),
+            materialIndices: material_indices
+                .map_or(std::ptr::null_mut(), |materials| materials.as_ptr().cast_mut()),
             weldTolerance: options.weld_tolerance,
             vertexCount: vertex_count,
             triangleCount: triangle_count_i32,

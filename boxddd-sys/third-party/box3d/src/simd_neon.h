@@ -137,8 +137,8 @@ static inline bool b3AllZeroW4( b3FloatW4 a )
 	uint32x4_t cmp_result = vceqq_f32( a, zero );
 
 // Check if all comparison results are non-zero using vminvq
-#ifdef __ARM_FEATURE_SVE
-	// ARM v8.2+ has horizontal minimum instruction
+#if defined( __aarch64__ ) || defined( _M_ARM64 )
+	// Baseline ARMv8.0 AArch64 NEON has horizontal minimum instruction (also used in b3OverlapAABBV).
 	return vminvq_u32( cmp_result ) != 0;
 #else
 	// For older ARM architectures, we need to manually check all lanes
@@ -151,8 +151,12 @@ static inline bool b3AllZeroW4( b3FloatW4 a )
 static inline bool b3AnyTrueW4( b3FloatW4 mask )
 {
 	uint32x4_t m = vreinterpretq_u32_f32( mask );
+#if defined( __aarch64__ ) || defined( _M_ARM64 )
+	return vmaxvq_u32( m ) != 0;
+#else
 	uint32x2_t p = vorr_u32( vget_low_u32( m ), vget_high_u32( m ) );
 	return ( vget_lane_u32( p, 0 ) | vget_lane_u32( p, 1 ) ) != 0;
+#endif
 }
 
 static inline int b3MoveMaskW4( b3FloatW4 mask )
