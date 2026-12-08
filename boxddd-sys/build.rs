@@ -28,6 +28,7 @@ struct BuildConfig {
     manifest_dir: PathBuf,
     #[cfg_attr(not(feature = "bindgen"), allow(dead_code))]
     out_dir: PathBuf,
+    target_arch: String,
     target_env: String,
     target_os: String,
     profile: String,
@@ -55,6 +56,7 @@ impl BuildConfig {
         Self {
             manifest_dir: PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()),
             out_dir: PathBuf::from(env::var("OUT_DIR").unwrap()),
+            target_arch,
             target_env,
             target_os,
             profile: env::var("PROFILE").unwrap_or_else(|_| "release".into()),
@@ -381,25 +383,14 @@ fn add_msvc_c_standard_flag(build: &mut cc::Build) {
     }
 }
 
-fn build_box3d_from_source(config: &BuildConfig) {
-    let box3d_root = config.manifest_dir.join("third-party").join("box3d");
-    let box3d_include = box3d_root.join("include");
-    let box3d_src = box3d_root.join("src");
-
+fn configure_box3d_build(
+    config: &BuildConfig,
+    box3d_include: &Path,
+    box3d_src: &Path,
+) -> cc::Build {
     let mut build = cc::Build::new();
-    build.include(&box3d_include);
-    build.include(&box3d_src);
-
-    for relative in upstream_contract::BOX3D_C_SOURCES {
-        let file = box3d_root.join(relative);
-        if !file.is_file() {
-            panic!(
-                "manifest-declared Box3D source is missing: {}",
-                file.display()
-            );
-        }
-        build.file(file);
-    }
+    build.include(box3d_include);
+    build.include(box3d_src);
 
     if config.target_env == "msvc" {
         let use_static_crt = env::var("CARGO_CFG_TARGET_FEATURE")
@@ -423,8 +414,6 @@ fn build_box3d_from_source(config: &BuildConfig) {
         if config.target_os == "linux" {
             build.define("_POSIX_C_SOURCE", Some("199309L"));
             build.flag_if_supported("-pthread");
-            println!("cargo:rustc-link-lib=pthread");
-            println!("cargo:rustc-link-lib=m");
         }
         if config.wasm_mode == Some(WasmMode::Source) {
             configure_wasi_sysroot(&mut build);
@@ -443,6 +432,51 @@ fn build_box3d_from_source(config: &BuildConfig) {
     }
     if cfg!(feature = "double-precision") {
         build.define("BOX3D_DOUBLE_PRECISION", None);
+    }
+
+    build
+}
+
+fn build_box3d_from_source(config: &BuildConfig) {
+    let box3d_root = config.manifest_dir.join("third-party").join("box3d");
+    let box3d_include = box3d_root.join("include");
+    let box3d_src = box3d_root.join("src");
+
+    // MSVC has no per-function AVX2 target pragma; Box3D's runtime-dispatched
+    // wide8.c must be compiled separately with /arch:AVX2 on x86/x86_64 MSVC
+    // while the remaining translation units stay at baseline SSE2.
+    let msvc_separate_wide8 = config.target_env == "msvc"
+        && matches!(config.target_arch.as_str(), "x86" | "x86_64")
+        && !cfg!(feature = "disable-simd");
+
+    let mut build = configure_box3d_build(config, &box3d_include, &box3d_src);
+    let mut wide8_file = None;
+
+    for relative in upstream_contract::BOX3D_C_SOURCES {
+        let file = box3d_root.join(relative);
+        if !file.is_file() {
+            panic!(
+                "manifest-declared Box3D source is missing: {}",
+                file.display()
+            );
+        }
+        if msvc_separate_wide8 && *relative == "src/wide8.c" {
+            wide8_file = Some(file);
+        } else {
+            build.file(file);
+        }
+    }
+
+    if let Some(file) = wide8_file {
+        let mut wide8_build = configure_box3d_build(config, &box3d_include, &box3d_src);
+        wide8_build.file(file);
+        wide8_build.flag("/arch:AVX2");
+        build.objects(wide8_build.compile_intermediates());
+    }
+
+    if config.target_env != "msvc" && config.target_os == "linux" {
+        println!("cargo:rustc-link-lib=pthread");
+        println!("cargo:rustc-link-lib=m");
     }
 
     build.compile("box3d");
