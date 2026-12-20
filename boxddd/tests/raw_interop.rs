@@ -1,7 +1,7 @@
 use boxddd::error::HandleKind;
 use boxddd::{
-    BodyId, BodyType, DistanceJointDef, Error, Foundation, JointId, ShapeId, Sphere, Vec3, World,
-    raw,
+    BodyId, BodyType, DistanceJointDef, Error, Foundation, JointId, Pos, ShapeId, Sphere, Vec3,
+    World, raw,
 };
 use static_assertions::assert_not_impl_any;
 use std::ffi::c_void;
@@ -247,7 +247,7 @@ fn masked_broadphase_queries_skip_excluded_trees_and_stop_early() {
     unsafe {
         ffi::b3World_CastRayMasked(
             raw_world,
-            ffi::b3Vec3 { x: 0.0, y: 2.0, z: 0.0 },
+            Pos::new(0.0, 2.0, 0.0).into_raw(),
             ffi::b3Vec3 { x: 0.0, y: -4.0, z: 0.0 },
             qf,
             1 << 0,

@@ -341,11 +341,25 @@ unsafe fn task_context_from_raw_checked<'a>(
 /// does, cost more than the work on a Quest: the 32-ragdoll step went from
 /// 1.7 ms on one thread to 3.0 ms on two and 3.2 ms on three.
 #[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn ensure_pool_capacity(requested_worker_count: usize) {
+    pool::ensure_capacity(requested_worker_count);
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn ensure_pool_capacity(_requested_worker_count: usize) {}
+
+#[cfg(not(target_arch = "wasm32"))]
 mod pool {
     use std::sync::mpsc::{Receiver, Sender, channel};
     use std::sync::{Arc, Condvar, Mutex, OnceLock};
 
     type Job = Box<dyn FnOnce() + Send>;
+
+    struct PoolState {
+        send: Sender<Job>,
+        receive: Arc<Mutex<Receiver<Job>>>,
+        count: usize,
+    }
 
     /// Waits for one job: `Ok` once it ran, `Err` if it panicked.
     pub(super) struct Join(Arc<(Mutex<Option<bool>>, Condvar)>);
@@ -361,15 +375,13 @@ mod pool {
         }
     }
 
-    fn queue() -> &'static Mutex<Sender<Job>> {
-        static QUEUE: OnceLock<Mutex<Sender<Job>>> = OnceLock::new();
-        QUEUE.get_or_init(|| {
-            let (send, receive) = channel::<Job>();
-            let receive = Arc::new(Mutex::new(receive));
-            let count = std::thread::available_parallelism().map_or(4, |n| n.get()).clamp(2, 8);
-            for k in 0..count {
-                let receive: Arc<Mutex<Receiver<Job>>> = Arc::clone(&receive);
-                let _ = std::thread::Builder::new().name(format!("boxddd-worker-{k}")).spawn(move || {
+    fn spawn_workers(receive: &Arc<Mutex<Receiver<Job>>>, from: usize, to: usize) -> usize {
+        let mut spawned = from;
+        for k in from..to {
+            let receive: Arc<Mutex<Receiver<Job>>> = Arc::clone(receive);
+            if std::thread::Builder::new()
+                .name(format!("boxddd-worker-{k}"))
+                .spawn(move || {
                     loop {
                         let job = match receive.lock() {
                             Ok(r) => r.recv(),
@@ -380,10 +392,45 @@ mod pool {
                             Err(_) => return,
                         }
                     }
-                });
+                })
+                .is_ok()
+            {
+                spawned = k + 1;
+            } else {
+                break;
             }
-            Mutex::new(send)
+        }
+        spawned
+    }
+
+    fn base_worker_count() -> usize {
+        std::thread::available_parallelism()
+            .map_or(4, |n| n.get())
+            .clamp(2, 8)
+    }
+
+    fn pool_state(min_threads: usize) -> &'static Mutex<PoolState> {
+        static POOL: OnceLock<Mutex<PoolState>> = OnceLock::new();
+        POOL.get_or_init(|| {
+            let (send, receive) = channel::<Job>();
+            let receive = Arc::new(Mutex::new(receive));
+            let target = base_worker_count().max(min_threads);
+            let count = spawn_workers(&receive, 0, target);
+            Mutex::new(PoolState {
+                send,
+                receive,
+                count,
+            })
         })
+    }
+
+    /// Ensures the shared worker pool holds at least `max(available.clamp(2, 8), requested)`.
+    pub(super) fn ensure_capacity(requested: usize) {
+        let target = base_worker_count().max(requested);
+        let mut state = pool_state(target).lock().unwrap_or_else(|e| e.into_inner());
+        if state.count < target {
+            state.count = spawn_workers(&state.receive, state.count, target);
+        }
     }
 
     /// Runs `f` on a pool thread.
@@ -396,7 +443,7 @@ mod pool {
             *state.lock().unwrap_or_else(|e| e.into_inner()) = Some(ok);
             ready.notify_all();
         });
-        queue().lock().map_err(|_| ())?.send(job).map_err(|_| ())?;
+        pool_state(0).lock().map_err(|_| ())?.send.send(job).map_err(|_| ())?;
         Ok(Join(done))
     }
 }

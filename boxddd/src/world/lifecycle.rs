@@ -35,6 +35,7 @@ impl WorldDef {
         raw.destroyDebugShape = None;
         raw.userDebugShapeContext = std::ptr::null_mut();
         if let Some(task_context) = owner.state._task_context.as_deref() {
+            task_system::ensure_pool_capacity(self.worker_count as usize);
             task_system::install_callbacks(&mut raw, task_context);
         }
         if !wasm::is_provider_mode() {

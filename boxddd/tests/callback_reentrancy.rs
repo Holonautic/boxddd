@@ -1,5 +1,5 @@
 use boxddd::{
-    Aabb, BodyType, Compound, CompoundBytes, DebugDraw, DistanceJointDef, DynamicTree,
+    Aabb, BodyType, Compound, DebugDraw, DistanceJointDef, DynamicTree,
     DynamicTreeCastControl, DynamicTreeFilter, Error, Foundation, HeightField, HexColor, Hull,
     MeshData, QueryFilter, RayCastInput, Recording, Sphere, SurfaceMaterial, Vec3, World,
     WorldTransform, allocated_byte_count,

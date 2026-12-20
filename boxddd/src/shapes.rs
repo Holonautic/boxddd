@@ -1307,27 +1307,37 @@ impl MeshData {
                 base.add(mesh.flagsOffset as usize),
                 mesh.triangleCount as usize,
             );
+            let flat_seam_bits = |f: u8| {
+                if f & 0x80 == 0 {
+                    return 0u8;
+                }
+                let mut m = 0u8;
+                if f & 0x11 == 0x11 {
+                    m |= 1;
+                }
+                if f & 0x22 == 0x22 {
+                    m |= 2;
+                }
+                if f & 0x44 == 0x44 {
+                    m |= 4;
+                }
+                m
+            };
+            let prev_seams: Option<Vec<u8>> = if flags.iter().any(|&f| f & 0x80 != 0) {
+                Some(flags.iter().map(|&f| flat_seam_bits(f)).collect())
+            } else {
+                None
+            };
             edit(vertices, triangles, flags);
-            if flags.iter().any(|&f| f & 0x80 != 0) {
-                let flat_mask: Vec<u8> = flags
+            let gained_seam = match prev_seams.as_deref() {
+                Some(prev) => flags
                     .iter()
-                    .map(|&f| {
-                        if f & 0x80 == 0 {
-                            return 0;
-                        }
-                        let mut m = 0u8;
-                        if f & 0x11 == 0x11 {
-                            m |= 1;
-                        }
-                        if f & 0x22 == 0x22 {
-                            m |= 2;
-                        }
-                        if f & 0x44 == 0x44 {
-                            m |= 4;
-                        }
-                        m
-                    })
-                    .collect();
+                    .zip(prev.iter())
+                    .any(|(&f, &old)| flat_seam_bits(f) & !old != 0),
+                None => flags.iter().any(|&f| flat_seam_bits(f) != 0),
+            };
+            if gained_seam {
+                let flat_mask: Vec<u8> = flags.iter().map(|&f| flat_seam_bits(f)).collect();
                 ffi::b3Mesh_SetFlatSeamEdges(raw, flat_mask.as_ptr());
             }
         }

@@ -25,15 +25,6 @@
   },
   "raw_functions": [
     {
-      "name": "b3Atan2",
-      "native_default": "required-supported",
-      "native_double": "required-supported",
-      "wasm_provider_default_symbol": "required-supported",
-      "wasm_provider_double_symbol": "intentionally-unsupported",
-      "wasm_source_default": "required-supported",
-      "wasm_source_double": "required-supported"
-    },
-    {
       "name": "b3Body_AllowFastRotation",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -349,7 +340,25 @@
       "wasm_source_double": "required-supported"
     },
     {
-      "name": "b3Body_GetMotionLocks",
+      "name": "b3Body_GetMaxExtent",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3Body_GetMaxExtentOrigin",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3Body_GetMinExtent",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -377,6 +386,15 @@
     },
     {
       "name": "b3Body_GetRotation",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3Body_GetSafetyFactor",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -538,6 +556,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3Body_IsFixedRotation",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3Body_IsSleepEnabled",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -601,6 +628,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3Body_SetFixedRotation",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3Body_SetGravityScale",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -637,7 +673,7 @@
       "wasm_source_double": "required-supported"
     },
     {
-      "name": "b3Body_SetMotionLocks",
+      "name": "b3Body_SetName",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -646,7 +682,7 @@
       "wasm_source_double": "required-supported"
     },
     {
-      "name": "b3Body_SetName",
+      "name": "b3Body_SetSafetyFactor",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -692,6 +728,15 @@
     },
     {
       "name": "b3Body_SetUserData",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3Body_TimeOfImpactMover",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -764,6 +809,24 @@
     },
     {
       "name": "b3CollideHulls",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3CollideMeshAndHull",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3CollideMeshAndSphere",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -925,24 +988,6 @@
       "wasm_source_double": "required-supported"
     },
     {
-      "name": "b3ConvertBytesToCompound",
-      "native_default": "required-supported",
-      "native_double": "required-supported",
-      "wasm_provider_default_symbol": "required-supported",
-      "wasm_provider_double_symbol": "intentionally-unsupported",
-      "wasm_source_default": "required-supported",
-      "wasm_source_double": "required-supported"
-    },
-    {
-      "name": "b3ConvertCompoundToBytes",
-      "native_default": "required-supported",
-      "native_double": "required-supported",
-      "wasm_provider_default_symbol": "required-supported",
-      "wasm_provider_double_symbol": "intentionally-unsupported",
-      "wasm_source_default": "required-supported",
-      "wasm_source_double": "required-supported"
-    },
-    {
       "name": "b3CreateBakedCompoundShape",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -971,6 +1016,15 @@
     },
     {
       "name": "b3CreateCapsuleShape",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3CreateComplexHull",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -1105,7 +1159,25 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3CreateMotionLockJoint",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3CreateMotorJoint",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3CreateMoverJoint",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -1124,6 +1196,24 @@
     },
     {
       "name": "b3CreatePlatformMesh",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3CreatePlayer",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3CreatePogoJoint",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -1178,6 +1268,15 @@
     },
     {
       "name": "b3CreateSphericalJoint",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3CreateTireJoint",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -1312,6 +1411,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3DefaultMotionLockJointDef",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3DefaultMotorJointDef",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -1321,7 +1429,25 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3DefaultMoverJointDef",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3DefaultParallelJointDef",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3DefaultPogoJointDef",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -1376,6 +1502,15 @@
     },
     {
       "name": "b3DefaultSurfaceMaterial",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3DefaultTireJointDef",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -1457,6 +1592,15 @@
     },
     {
       "name": "b3DestroyMesh",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3DestroyPlayer",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -1897,7 +2041,7 @@
       "wasm_source_double": "required-supported"
     },
     {
-      "name": "b3DynamicTree_ValidateNoEnlarged",
+      "name": "b3DynamicTree_ValidateNoMoved",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -1996,7 +2140,34 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3GetLinearSlop",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3GetMaxManifoldPoints",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3GetMaxWorldCount",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3GetMeshRestOffset",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -2023,7 +2194,34 @@
       "wasm_source_double": "required-supported"
     },
     {
-      "name": "b3GetStallThreshold",
+      "name": "b3GetScaledLinearSlop",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3GetScaledMeshRestOffset",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3GetScaledSpeculativeDistance",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3GetSpeculativeDistance",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -2033,6 +2231,15 @@
     },
     {
       "name": "b3GetSweepTransform",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3GetTaskTypeName",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -2077,7 +2284,25 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3Hull2D",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3InternalAssert",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3IsAVX2Available",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -2338,6 +2563,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3Joint_IsAwake",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3Joint_IsValid",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -2500,6 +2734,51 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3Mesh_SetFlatSeamEdges",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3MotionLockJoint_EnableAngularLock",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3MotionLockJoint_EnableLinearLock",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3MotionLockJoint_IsAngularLockEnabled",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3MotionLockJoint_IsLinearLockEnabled",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3MotorJoint_GetAngularDampingRatio",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -2590,6 +2869,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3MotorJoint_ResetImpulse",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3MotorJoint_SetAngularDampingRatio",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -2672,6 +2960,42 @@
     },
     {
       "name": "b3MotorJoint_SetMaxVelocityTorque",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3MoverJoint_GetLinearVelocity",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3MoverJoint_GetMaxVelocityForce",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3MoverJoint_SetLinearVelocity",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3MoverJoint_SetMaxVelocityForce",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -2780,6 +3104,141 @@
     },
     {
       "name": "b3ParallelJoint_SetSpringHertz",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_GetCurrentLength",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_GetCurrentSpeed",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_GetImpulse",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_GetMaxCompressionForce",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_GetMaxTensionForce",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_GetNormal",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_GetRestLength",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_GetSpringDampingRatio",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_GetSpringHertz",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_SetMaxCompressionForce",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_SetMaxTensionForce",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_SetNormal",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_SetRestLength",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_SetSpringDampingRatio",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PogoJoint_SetSpringHertz",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -3085,24 +3544,6 @@
       "wasm_source_double": "required-supported"
     },
     {
-      "name": "b3RecPlayer_Create",
-      "native_default": "required-supported",
-      "native_double": "required-supported",
-      "wasm_provider_default_symbol": "required-supported",
-      "wasm_provider_double_symbol": "intentionally-unsupported",
-      "wasm_source_default": "required-supported",
-      "wasm_source_double": "required-supported"
-    },
-    {
-      "name": "b3RecPlayer_Destroy",
-      "native_default": "required-supported",
-      "native_double": "required-supported",
-      "wasm_provider_default_symbol": "required-supported",
-      "wasm_provider_double_symbol": "intentionally-unsupported",
-      "wasm_source_default": "required-supported",
-      "wasm_source_double": "required-supported"
-    },
-    {
       "name": "b3RecPlayer_DrawFrameQueries",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -3400,6 +3841,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3RevoluteJoint_GetMaxSpringTorque",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3RevoluteJoint_GetMotorSpeed",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -3499,6 +3949,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3RevoluteJoint_SetMaxSpringTorque",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3RevoluteJoint_SetMotorSpeed",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -3580,6 +4039,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3SetCollisionTolerances",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3SetLengthUnitsPerMeter",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -3590,15 +4058,6 @@
     },
     {
       "name": "b3SetLogFcn",
-      "native_default": "required-supported",
-      "native_double": "required-supported",
-      "wasm_provider_default_symbol": "required-supported",
-      "wasm_provider_double_symbol": "intentionally-unsupported",
-      "wasm_source_default": "required-supported",
-      "wasm_source_double": "required-supported"
-    },
-    {
-      "name": "b3SetStallThreshold",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -3671,6 +4130,15 @@
     },
     {
       "name": "b3ShapeDistance",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3Shape_ApplyBuoyancy",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -3797,6 +4265,15 @@
     },
     {
       "name": "b3Shape_GetClosestPoint",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3Shape_GetCompound",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -4111,6 +4588,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3SimplifyHull2D",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3Sleep",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -4373,6 +4859,132 @@
     },
     {
       "name": "b3TimeOfImpact",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3TireJoint_GetBrakeForce",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3TireJoint_GetLateralForce",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3TireJoint_GetLateralImpulse",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3TireJoint_GetNormal",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3TireJoint_GetNormalForce",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3TireJoint_GetRollingForce",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3TireJoint_GetRollingImpulse",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3TireJoint_GetStopImpulse",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3TireJoint_GetSuspensionImpulse",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3TireJoint_GetSuspensionLength",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3TireJoint_IsSaturated",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3TireJoint_SetBrakeForce",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3TireJoint_SetContact",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3ValidateCompound",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -4786,6 +5398,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3World_BeginStep",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3World_CastMover",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -4813,6 +5434,24 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3World_CastRayMasked",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3World_CastRay_Static",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3World_CastShape",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -4822,7 +5461,43 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3World_CastShapeMasked",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3World_CastShape_Static",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3World_CollideMover",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3World_CollideMoverAbove",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3World_ContinueStep",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -4859,6 +5534,24 @@
     },
     {
       "name": "b3World_EnableContinuous",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3World_EnableRestitutionPropagation",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3World_EnableSSE2Fallback",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -4975,6 +5668,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3World_GetIsotropicInertiaTolerance",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3World_GetJointEvents",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -5003,6 +5705,15 @@
     },
     {
       "name": "b3World_GetProfile",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3World_GetRestitutionIterations",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -5056,6 +5767,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3World_IsRestitutionPropagationEnabled",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3World_IsSleepingEnabled",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -5092,6 +5812,24 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3World_OverlapAABBMasked",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3World_OverlapAABB_Static",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3World_OverlapShape",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -5101,7 +5839,16 @@
       "wasm_source_double": "required-supported"
     },
     {
-      "name": "b3World_RebuildStaticTree",
+      "name": "b3World_OverlapShapeMasked",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3World_OverlapShape_Static",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -5164,6 +5911,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3World_SetIsotropicInertiaTolerance",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3World_SetMaximumLinearSpeed",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -5183,6 +5939,15 @@
     },
     {
       "name": "b3World_SetRestitutionCallback",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3World_SetRestitutionIterations",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -5255,5 +6020,5 @@
     }
   ],
   "schema_version": 1,
-  "upstream_commit": "781673be801569a94be7942848755fc0baad3653"
+  "upstream_commit": "112e82d8643b6fe5d8506f4685427ed796e29b33"
 }

@@ -242,6 +242,9 @@ b3GetMaxWorldCount|omitted|core|box3d.h|diagnostic global not part of the safe o
 b3GetMeshRestOffset|safe|core|constants.h|covered by current safe wrapper implementation
 b3GetMilliseconds|raw|base|base.h|native timer helper is platform-specific; Rust time APIs are preferred
 b3GetMillisecondsAndReset|raw|base|base.h|mutable native timer helper owns hidden timing state
+b3GetScaledLinearSlop|raw|core|constants.h|macro backing getter for B3_LINEAR_SLOP; use collision_tolerances for meters
+b3GetScaledMeshRestOffset|raw|core|constants.h|macro backing getter for B3_MESH_REST_OFFSET; use collision_tolerances for meters
+b3GetScaledSpeculativeDistance|raw|core|constants.h|macro backing getter for B3_SPECULATIVE_DISTANCE; use collision_tolerances for meters
 b3GetSpeculativeDistance|safe|core|constants.h|covered by current safe wrapper implementation
 b3GetSweepTransform|safe|core|collision.h|covered by current safe wrapper implementation
 b3GetTaskTypeName|raw|core|types.h|upstream types.h symbol accessed via boxddd_sys::ffi until a safe wrapper is added
