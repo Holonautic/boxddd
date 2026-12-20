@@ -2968,6 +2968,20 @@ pub struct b3VoxelEdit {
     pub solid: u8,
     pub material: u8,
 }
+/** Axis-aligned half-open box edit [x0, x1) x [y0, y1) x [z0, z1) for b3VoxelData_FillBoxes.
+ @ingroup voxel*/
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3VoxelBox {
+    pub x0: i16,
+    pub y0: i16,
+    pub z0: i16,
+    pub x1: i16,
+    pub y1: i16,
+    pub z1: i16,
+    pub solid: u8,
+    pub pad: u8,
+}
 /** Definition for creating a sparse 8x8x8-brick voxel grid.
  @ingroup voxel*/
 #[repr(C)]
@@ -4291,6 +4305,15 @@ unsafe extern "C" {
         y1: ::std::os::raw::c_int,
         z1: ::std::os::raw::c_int,
         solid: bool,
+    );
+}
+unsafe extern "C" {
+    /** Fill a batch of half-open boxes, updating brick flags and tightLocalAABB once.
+ Not safe concurrently with readers or other writers on the same b3VoxelData instance.*/
+    pub fn b3VoxelData_FillBoxes(
+        data: *mut b3VoxelData,
+        boxes: *const b3VoxelBox,
+        count: ::std::os::raw::c_int,
     );
 }
 unsafe extern "C" {

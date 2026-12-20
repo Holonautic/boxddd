@@ -1,7 +1,8 @@
 use boxddd::{
     BodyType, BoxHull, Foundation, Pos, RayCastInput, ShapeCastInput, ShapeProxy, ShapeType,
-    Transform, Vec3, VoxelData, VoxelDef, VoxelEdit, compute_voxel_aabb, compute_voxel_mass,
-    overlap_voxel, pack_voxel_hit, ray_cast_voxel, shape_cast_voxel, unpack_voxel_hit,
+    Transform, Vec3, VoxelBox, VoxelData, VoxelDef, VoxelEdit, compute_voxel_aabb,
+    compute_voxel_mass, overlap_voxel, pack_voxel_hit, ray_cast_voxel, shape_cast_voxel,
+    unpack_voxel_hit,
 };
 
 fn send_check<T: Send>() {}
@@ -186,4 +187,27 @@ fn voxel_data_is_send_and_supports_halo_edits_clone_mass_and_queries() {
     assert_eq!(cached.solid_cell_count(), 64);
     assert_eq!(world.shape_voxel_data(shape).expect("data").solid_cell_count(), 63);
     assert!(!cached.is_shared());
+
+    // Batch fill_boxes matches per-box fill_box and COW-detaches once.
+    let boxes = [
+        VoxelBox::new([0, 0, 0], [8, 4, 8], true),
+        VoxelBox::new([2, 1, 2], [6, 3, 6], false),
+        VoxelBox::new([-1, 0, 0], [0, 4, 8], true),
+    ];
+    let mut batch = VoxelData::new(&VoxelDef::new(8, 8, 8, 0.1)).expect("batch");
+    batch.fill_boxes(&boxes).expect("fill_boxes");
+    let mut seq = VoxelData::new(&VoxelDef::new(8, 8, 8, 0.1)).expect("seq");
+    for b in boxes {
+        seq.fill_box([b.x0 as i32, b.y0 as i32, b.z0 as i32], [b.x1 as i32, b.y1 as i32, b.z1 as i32], b.solid != 0)
+            .expect("fill_box");
+    }
+    assert_eq!(batch.solid_cell_count(), seq.solid_cell_count());
+    assert_eq!(batch.local_aabb(), seq.local_aabb());
+    let mut batch_shared = batch.share().expect("share batch");
+    batch_shared
+        .fill_boxes(&[VoxelBox::new([0, 0, 0], [2, 2, 2], false)])
+        .expect("cow fill_boxes");
+    assert!(!batch.is_shared() && !batch_shared.is_shared());
+    assert_eq!(batch.solid_cell_count(), seq.solid_cell_count());
+    assert_eq!(batch_shared.solid_cell_count(), seq.solid_cell_count() - 8);
 }

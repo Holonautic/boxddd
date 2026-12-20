@@ -2,7 +2,7 @@ schema_version = 1
 
 [upstream]
 repository = "https://github.com/Holonautic/box3d.git"
-commit = "4bc9f3d81d04cd3fe9ede94b9e74ac49a52b5ebf"
+commit = "1e043361ed904cbeb011956093eef9eeeeeba4e6"
 
 [vendor]
 root = "boxddd-sys/third-party/box3d"
@@ -168,11 +168,11 @@ inventory = "docs/upstream-parity/box3d-sample-inventory.json"
 inventory = "docs/upstream-parity/box3d-capability-inventory.json"
 
 [fingerprints]
-vendor = "b445b49766ff2f424c5fbe134b8c23b9e9f2ab1ed4b78add6543f6c30f87ff53"
-headers = "a8223b28de6a592e31a03b71ebfeac3591782682049182cff0bbb2c94e6bb3c0"
+vendor = "4febb4840e45c7e8510ddf957823c4519f158ce33a595d5951900f2d52f96b01"
+headers = "1315ff675cde73805e31c2533791e664c588511e5f24395d6f3b37b31f2a3a0f"
 patches = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-bindings_default = "ccf09daae2748d97f4759b6bfe7ea7e98ce6116267e403c0f1630e63d81c8d64"
-bindings_double = "69ead95372fd5c7dfc2a871142aaf92af9d59007f19dd116806e95276ad34765"
-samples = "0d682b3b7c7049653fe122d20d1e9ae82cac86dd33060f60a974644de1607cf8"
-capabilities = "c650f4e11f9f55862426f8c57c935b38355ed72cb98100593f199812a060714b"
-rust_contract = "ae50062acf74ae0f849ff57011c341810f7688de375ac56f766585faf42309c1"
+bindings_default = "9299c297d1801994f3c1df390dba1b86f941ab586d46cde2d0a7fc6f453d6a0e"
+bindings_double = "5989dba006b40569f71317b31f1b3514b7bf97a8a6b68783b30bdef30fbdfa59"
+samples = "e4148ceae4b37b437be3e0c69c38dc74ff68220133f7fb49b7f5d5cd3f9bbe59"
+capabilities = "efb34a014508b9f4ccdbf44456937c8a46d68b6b1458de55574895cbb1952d86"
+rust_contract = "0ed672f1bd95acd0e8b43ff79fef4b61065570daa132ebf1227586666b3a07aa"

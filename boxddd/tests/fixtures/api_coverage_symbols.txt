@@ -568,6 +568,7 @@ b3UnpackVoxelHit|safe|collision|collision.h|covered by current safe wrapper impl
 b3ValidateCompound|raw|collision|collision.h|upstream collision.h symbol accessed via boxddd_sys::ffi until a safe wrapper is added
 b3ValidateReplay|safe|recording|box3d.h|covered by current safe wrapper implementation
 b3VoxelData_FillBox|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
+b3VoxelData_FillBoxes|safe|geometry_resources|collision.h|VoxelData::fill_boxes batch-fills half-open boxes once
 b3VoxelData_GetCell|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
 b3VoxelData_GetExposedFaces|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
 b3VoxelData_IsShared|safe|geometry_resources|collision.h|VoxelData::is_shared reads atomic refCount > 1

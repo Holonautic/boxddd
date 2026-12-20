@@ -152,7 +152,8 @@ pub use shapes::{
     ShapeDefBuilder, ShapeHeightField, ShapeHull, ShapeMesh, ShapeType, Sphere, SurfaceMaterial,
 };
 pub use voxel::{
-    ShapeVoxelData, VoxelData, VoxelDef, VoxelEdit, VoxelHit, pack_voxel_hit, unpack_voxel_hit,
+    ShapeVoxelData, VoxelBox, VoxelData, VoxelDef, VoxelEdit, VoxelHit, pack_voxel_hit,
+    unpack_voxel_hit,
 };
 pub use types::{
     Aabb, BodyId, Capacity, ContactData, ContactId, CosSin, Counters, Filter, JointId, Manifold,

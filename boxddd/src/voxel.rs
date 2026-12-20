@@ -140,6 +140,46 @@ impl VoxelEdit {
     }
 }
 
+/// Axis-aligned half-open box `[x0, x1) x [y0, y1) x [z0, z1)` for [`VoxelData::fill_boxes`].
+///
+/// Coordinates are clamped to `[-1, cell_count + 1)`.
+#[repr(C)]
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct VoxelBox {
+    /// Inclusive lower X coordinate.
+    pub x0: i16,
+    /// Inclusive lower Y coordinate.
+    pub y0: i16,
+    /// Inclusive lower Z coordinate.
+    pub z0: i16,
+    /// Exclusive upper X coordinate.
+    pub x1: i16,
+    /// Exclusive upper Y coordinate.
+    pub y1: i16,
+    /// Exclusive upper Z coordinate.
+    pub z1: i16,
+    /// `0` = empty, non-zero = solid.
+    pub solid: u8,
+    /// Reserved padding matching `b3VoxelBox`.
+    pub pad: u8,
+}
+
+impl VoxelBox {
+    /// Creates a new half-open voxel box edit.
+    pub const fn new(min: [i16; 3], max: [i16; 3], solid: bool) -> Self {
+        Self {
+            x0: min[0],
+            y0: min[1],
+            z0: min[2],
+            x1: max[0],
+            y1: max[1],
+            z1: max[2],
+            solid: solid as u8,
+            pad: 0,
+        }
+    }
+}
+
 /// Decoded voxel cell coordinates and face code from a packed `triangle_index`.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct VoxelHit {
@@ -284,6 +324,24 @@ impl VoxelData {
                 solid,
             );
         }
+        Ok(())
+    }
+
+    /// Fills a batch of half-open boxes, updating brick flags and `tightLocalAABB` once.
+    ///
+    /// Copy-on-write detaches once if [`Self::is_shared`] is true.
+    pub fn fill_boxes(&mut self, boxes: &[VoxelBox]) -> Result<()> {
+        callback_state::check_not_in_callback()?;
+        let count = i32::try_from(boxes.len())
+            .map_err(|_| validation::invalid("voxel.boxes", InvalidValueReason::OutOfRange))?;
+        if count == 0 {
+            return Ok(());
+        }
+        if self.is_shared() {
+            *self = self.clone_data()?;
+        }
+        let raw_boxes = boxes_as_raw_slice(boxes);
+        unsafe { ffi::b3VoxelData_FillBoxes(self.as_mut_ptr(), raw_boxes.as_ptr(), count) };
         Ok(())
     }
 
@@ -543,4 +601,13 @@ pub(crate) fn edits_as_raw_slice(edits: &[VoxelEdit]) -> &[ffi::b3VoxelEdit] {
         assert!(std::mem::align_of::<VoxelEdit>() == std::mem::align_of::<ffi::b3VoxelEdit>());
     };
     unsafe { std::slice::from_raw_parts(edits.as_ptr().cast::<ffi::b3VoxelEdit>(), edits.len()) }
+}
+
+#[inline]
+fn boxes_as_raw_slice(boxes: &[VoxelBox]) -> &[ffi::b3VoxelBox] {
+    const _: () = {
+        assert!(std::mem::size_of::<VoxelBox>() == std::mem::size_of::<ffi::b3VoxelBox>());
+        assert!(std::mem::align_of::<VoxelBox>() == std::mem::align_of::<ffi::b3VoxelBox>());
+    };
+    unsafe { std::slice::from_raw_parts(boxes.as_ptr().cast::<ffi::b3VoxelBox>(), boxes.len()) }
 }
