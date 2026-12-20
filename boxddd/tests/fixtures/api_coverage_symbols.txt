@@ -511,7 +511,6 @@ b3Shape_SetCapsule|safe|shape|box3d.h|covered by current safe wrapper implementa
 b3Shape_SetDensity|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_SetFilter|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_SetFriction|safe|shape|box3d.h|covered by current safe wrapper implementation
-b3ShareVoxelData|safe|geometry_resources|collision.h|VoxelData::share retains an atomic refcount without copying
 b3Shape_SetHull|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_SetMesh|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_SetMeshMaterial|safe|shape|box3d.h|covered by current safe wrapper implementation
@@ -520,6 +519,7 @@ b3Shape_SetRestitution|safe|shape|box3d.h|covered by current safe wrapper implem
 b3Shape_SetSphere|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_SetSurfaceMaterial|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_SetUserData|raw|shape|box3d.h|explicit unsafe boxddd::raw user-data boundary
+b3ShareVoxelData|safe|geometry_resources|collision.h|VoxelData::share retains an atomic refcount without copying
 b3SimplifyHull2D|raw|collision|collision.h|upstream collision.h symbol accessed via boxddd_sys::ffi until a safe wrapper is added
 b3Sleep|raw|base|base.h|native blocking sleep helper should be chosen by std or an async runtime instead
 b3SolvePlanes|safe|collision|collision.h|covered by current safe wrapper implementation
