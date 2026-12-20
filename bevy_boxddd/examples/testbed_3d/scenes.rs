@@ -381,7 +381,7 @@ fn spawn_body_controls(
         RigidBody::Dynamic,
         Collider::cube(0.375),
         BodySettings {
-            motion_locks: boxddd::MotionLocks::new(false, false, true, true, true, false),
+            fixed_rotation: true,
             ..default()
         },
         ExternalForce::at_center(Vec3::new(18.0, 0.0, 0.0)),

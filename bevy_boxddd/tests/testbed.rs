@@ -810,7 +810,7 @@ fn body_controls_scene_applies_body_settings_and_controls() {
     assert!(
         controlled
             .iter()
-            .any(|(_, settings, has_force)| settings.motion_locks.linear_z && *has_force)
+            .any(|(_, settings, has_force)| settings.fixed_rotation && *has_force)
     );
     assert!(
         controlled
@@ -823,8 +823,8 @@ fn body_controls_scene_applies_body_settings_and_controls() {
     for (entity, settings, _) in controlled {
         let body_id = app.world().entity(entity).get::<BoxdddBody>().unwrap().id();
         assert_eq!(
-            world.body_motion_locks(body_id).unwrap(),
-            settings.motion_locks
+            world.is_body_fixed_rotation(body_id).unwrap(),
+            settings.fixed_rotation
         );
         assert_eq!(
             world.body_gravity_scale(body_id).unwrap(),

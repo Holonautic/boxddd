@@ -86,6 +86,8 @@ pub mod raw;
 pub mod recording;
 #[doc = "Shape descriptors, native resource owners, and shape data builders."]
 pub mod shapes;
+#[doc = "Sparse 8x8x8-brick voxel grid data and hit packing helpers."]
+pub mod voxel;
 #[doc = "Value types for ids, math, contacts, stats, filters, and transforms."]
 pub mod types;
 #[doc = "World creation, stepping, body APIs, shape APIs, and global metadata."]
@@ -103,11 +105,12 @@ pub use collision::{
     compute_capsule_mass, compute_compound_aabb, compute_height_field_aabb, compute_hull_aabb,
     compute_hull_mass, compute_mesh_aabb, compute_sphere_aabb, compute_sphere_mass,
     get_sweep_transform, overlap_capsule, overlap_compound, overlap_height_field, overlap_hull,
-    overlap_mesh, overlap_sphere, ray_cast_capsule, ray_cast_compound, ray_cast_height_field,
-    ray_cast_hollow_sphere, ray_cast_hull, ray_cast_mesh, ray_cast_sphere, shape_cast_capsule,
-    shape_cast_compound, shape_cast_height_field, shape_cast_hull, shape_cast_mesh,
-    shape_cast_pair, shape_cast_sphere, shape_distance, solve_planes, sweep_transform,
-    time_of_impact,
+    overlap_mesh, overlap_sphere, overlap_voxel, ray_cast_capsule, ray_cast_compound,
+    ray_cast_height_field, ray_cast_hollow_sphere, ray_cast_hull, ray_cast_mesh, ray_cast_sphere,
+    ray_cast_voxel, shape_cast_capsule, shape_cast_compound, shape_cast_height_field,
+    shape_cast_hull, shape_cast_mesh, shape_cast_pair, shape_cast_sphere, shape_cast_voxel,
+    shape_distance, solve_planes, sweep_transform, time_of_impact, compute_voxel_aabb,
+    compute_voxel_mass,
 };
 pub use core::foundation::{Foundation, FoundationActivity, FoundationConfig, StallThreshold};
 pub use core::task_system::{TaskSystem, TaskSystemStats};
@@ -147,6 +150,9 @@ pub use shapes::{
     HEIGHT_FIELD_HOLE, HeightField, HeightFieldBuilder, Hull, MAX_COMPOUND_MESH_MATERIALS,
     MeshData, MeshDataBuilder, MeshDataOptions, MeshTriangleHit, ScaledBox, ShapeDef,
     ShapeDefBuilder, ShapeHeightField, ShapeHull, ShapeMesh, ShapeType, Sphere, SurfaceMaterial,
+};
+pub use voxel::{
+    ShapeVoxelData, VoxelData, VoxelDef, VoxelEdit, VoxelHit, pack_voxel_hit, unpack_voxel_hit,
 };
 pub use types::{
     Aabb, BodyId, Capacity, ContactData, ContactId, CosSin, Counters, Filter, JointId, Manifold,

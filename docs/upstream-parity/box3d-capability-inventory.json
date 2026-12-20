@@ -772,6 +772,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3CloneVoxelData",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3CollideCapsuleAndSphere",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -962,6 +971,24 @@
     },
     {
       "name": "b3ComputeSphereMass",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3ComputeVoxelAABB",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3ComputeVoxelMass",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -1303,6 +1330,24 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3CreateVoxelData",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3CreateVoxelShape",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3CreateWave",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -1519,6 +1564,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3DefaultVoxelDef",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3DefaultWeldJointDef",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -1619,6 +1673,15 @@
     },
     {
       "name": "b3DestroyShape",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3DestroyVoxelData",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -3058,6 +3121,24 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3OverlapVoxel",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3PackVoxelHit",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3ParallelJoint_GetMaxTorque",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -3536,6 +3617,15 @@
     },
     {
       "name": "b3RayCastSphere",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3RayCastVoxel",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -4129,6 +4219,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3ShapeCastVoxel",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3ShapeDistance",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -4436,6 +4535,15 @@
     },
     {
       "name": "b3Shape_GetUserData",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3Shape_GetVoxelData",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -4984,6 +5092,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3UnpackVoxelHit",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3ValidateCompound",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -4994,6 +5111,51 @@
     },
     {
       "name": "b3ValidateReplay",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3VoxelData_FillBox",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3VoxelData_GetCell",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3VoxelData_GetExposedFaces",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3VoxelData_SetCells",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3VoxelShape_SetCells",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -6020,5 +6182,5 @@
     }
   ],
   "schema_version": 1,
-  "upstream_commit": "112e82d8643b6fe5d8506f4685427ed796e29b33"
+  "upstream_commit": "a5749d9454994aaa46a534c1141abecbb74ed699"
 }

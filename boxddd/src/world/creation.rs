@@ -26,6 +26,7 @@ enum ShapeCreation<'a> {
     },
     HeightField,
     Compound,
+    Voxel,
 }
 
 impl ExpectedShapeType {
@@ -365,6 +366,27 @@ impl World {
         )
     }
 
+    /// Tries to attach a sparse voxel grid shape to a static, kinematic, or dynamic body.
+    pub fn create_voxel_shape(
+        &mut self,
+        body_id: BodyId,
+        def: &ShapeDef,
+        voxel: crate::voxel::VoxelData,
+    ) -> Result<ShapeId> {
+        callback_state::check_not_in_callback()?;
+        self.check_owner_healthy()?;
+        let prepared = def.prepare(ShapeMaterialUsage::PerTriangle)?;
+        let pending = self.state_mut().ledger.reserve_shape(body_id)?;
+        self.create_shape_from_prepared(
+            body_id,
+            prepared,
+            pending,
+            Some(ShapeResource::Voxel { _data: voxel }),
+            ExpectedShapeType::Exact(ShapeType::Voxel),
+            ShapeCreation::Voxel,
+        )
+    }
+
     fn create_shape_from_prepared(
         &mut self,
         body_id: BodyId,
@@ -421,6 +443,12 @@ impl World {
                     unreachable!("compound creation requires compound backing")
                 };
                 prepared.create_compound(raw_body, compound)
+            }
+            ShapeCreation::Voxel => {
+                let Some(ShapeResource::Voxel { _data: voxel }) = backing.resource() else {
+                    unreachable!("voxel creation requires voxel backing")
+                };
+                prepared.create_voxel(raw_body, voxel)
             }
         };
         let result = finish_shape_creation(

@@ -827,6 +827,26 @@ pub fn compute_height_field_aabb(height_field: &HeightField, transform: Transfor
     }))
 }
 
+/// Computes the world-space AABB for a transformed voxel grid.
+pub fn compute_voxel_aabb(voxel: &crate::voxel::VoxelData, transform: Transform) -> Result<Aabb> {
+    callback_state::check_not_in_callback()?;
+    transform.validate()?;
+    let _call = Foundation::enter_transient_call()?;
+    Ok(Aabb::from_raw(unsafe {
+        ffi::b3ComputeVoxelAABB(voxel.as_ptr(), transform.into_raw())
+    }))
+}
+
+/// Computes exact analytical mass properties for a voxel grid.
+pub fn compute_voxel_mass(voxel: &crate::voxel::VoxelData, density: f32) -> Result<MassData> {
+    callback_state::check_not_in_callback()?;
+    validation::nonnegative("voxel.density", density)?;
+    let _call = Foundation::enter_transient_call()?;
+    Ok(MassData::from_raw(unsafe {
+        ffi::b3ComputeVoxelMass(voxel.as_ptr(), density)
+    }))
+}
+
 /// Computes the world-space AABB for a transformed compound.
 pub fn compute_compound_aabb(compound: &Compound, transform: Transform) -> Result<Aabb> {
     callback_state::check_not_in_callback()?;
@@ -1033,6 +1053,18 @@ pub fn overlap_compound(
     })
 }
 
+/// Tests whether a transformed voxel grid overlaps a shape proxy (with solid interior containment).
+pub fn overlap_voxel(
+    voxel: &crate::voxel::VoxelData,
+    transform: Transform,
+    proxy: &ShapeProxy,
+) -> Result<bool> {
+    callback_state::check_not_in_callback()?;
+    overlap(proxy, transform, |proxy, transform| unsafe {
+        ffi::b3OverlapVoxel(voxel.as_ptr(), transform, proxy)
+    })
+}
+
 /// Casts a ray against a sphere.
 pub fn ray_cast_sphere(sphere: &Sphere, input: RayCastInput) -> Result<CastOutput> {
     callback_state::check_not_in_callback()?;
@@ -1103,6 +1135,14 @@ pub fn ray_cast_compound(compound: &Compound, input: RayCastInput) -> Result<Cas
     })
 }
 
+/// Casts a ray against a voxel grid in local space (reports `t = 0` interior hits).
+pub fn ray_cast_voxel(voxel: &crate::voxel::VoxelData, input: RayCastInput) -> Result<CastOutput> {
+    callback_state::check_not_in_callback()?;
+    ray_cast(input, |input| unsafe {
+        ffi::b3RayCastVoxel(voxel.as_ptr(), input)
+    })
+}
+
 /// Sweeps a proxy against a sphere.
 pub fn shape_cast_sphere(sphere: &Sphere, input: ShapeCastInput) -> Result<CastOutput> {
     callback_state::check_not_in_callback()?;
@@ -1161,6 +1201,17 @@ pub fn shape_cast_compound(compound: &Compound, input: ShapeCastInput) -> Result
     callback_state::check_not_in_callback()?;
     shape_cast(input, |input| unsafe {
         ffi::b3ShapeCastCompound(compound.as_ptr(), input)
+    })
+}
+
+/// Sweeps a proxy against a voxel grid in local space (reports `t = 0` interior overlap).
+pub fn shape_cast_voxel(
+    voxel: &crate::voxel::VoxelData,
+    input: ShapeCastInput,
+) -> Result<CastOutput> {
+    callback_state::check_not_in_callback()?;
+    shape_cast(input, |input| unsafe {
+        ffi::b3ShapeCastVoxel(voxel.as_ptr(), input)
     })
 }
 

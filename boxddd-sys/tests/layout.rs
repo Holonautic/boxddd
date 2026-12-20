@@ -75,6 +75,22 @@ fn representative_public_api_symbols_are_bound() {
     let _shape_name: unsafe extern "C" fn(ffi::b3ShapeId) -> *const std::ffi::c_char =
         ffi::b3Shape_GetName;
     let _sub_step: unsafe extern "C" fn(*mut ffi::b3RecPlayer) = ffi::b3RecPlayer_SubStepFrame;
+    let _voxel_def: unsafe extern "C" fn() -> ffi::b3VoxelDef = ffi::b3DefaultVoxelDef;
+    let _voxel_create: unsafe extern "C" fn(*const ffi::b3VoxelDef) -> *mut ffi::b3VoxelData =
+        ffi::b3CreateVoxelData;
+    let _voxel_shape: unsafe extern "C" fn(
+        ffi::b3BodyId,
+        *const ffi::b3ShapeDef,
+        *mut ffi::b3VoxelData,
+    ) -> ffi::b3ShapeId = ffi::b3CreateVoxelShape;
+    let _voxel_set: unsafe extern "C" fn(
+        ffi::b3ShapeId,
+        *const ffi::b3VoxelEdit,
+        i32,
+        bool,
+    ) -> bool = ffi::b3VoxelShape_SetCells;
+    assert_eq!(size_of::<ffi::b3VoxelBrick>(), 64);
+    assert_eq!(size_of::<ffi::b3VoxelEdit>(), 8);
 }
 
 #[test]

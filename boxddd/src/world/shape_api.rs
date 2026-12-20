@@ -493,6 +493,53 @@ impl World {
         }
     }
 
+    /// Tries to borrow read-only voxel grid data from a voxel shape.
+    pub fn shape_voxel_data(&self, shape_id: ShapeId) -> Result<crate::voxel::ShapeVoxelData<'_>> {
+        let _call = self.enter_shape_call(shape_id)?;
+        ensure_shape_type(shape_id, ShapeType::Voxel)?;
+        let raw = unsafe { ffi::b3Shape_GetVoxelData(shape_id.into_raw()) };
+        unsafe { raw.as_ref() }
+            .map(crate::voxel::ShapeVoxelData::from_raw)
+            .ok_or(Error::NativeFailure)
+    }
+
+    /// Mutates cells on a live voxel shape in place (copy-on-write if shared across shapes).
+    ///
+    /// Returns `true` if the edits were applied, or `false` if Box3D rejected them (e.g. locked world).
+    pub fn set_voxel_cells(
+        &mut self,
+        shape_id: ShapeId,
+        edits: &[crate::voxel::VoxelEdit],
+        update_body_mass: bool,
+    ) -> Result<bool> {
+        callback_state::check_not_in_callback()?;
+        let count = i32::try_from(edits.len())
+            .map_err(|_| validation::invalid("voxel.edits", InvalidValueReason::OutOfRange))?;
+        let next_contact_epoch = self.state().ledger.prepare_contact_turnover()?;
+        let _call = self.enter_shape_call(shape_id)?;
+        ensure_shape_type(shape_id, ShapeType::Voxel)?;
+        if count == 0 {
+            drop(_call);
+            return Ok(true);
+        }
+        let raw_edits = crate::voxel::edits_as_raw_slice(edits);
+        let applied = unsafe {
+            ffi::b3VoxelShape_SetCells(
+                shape_id.into_raw(),
+                raw_edits.as_ptr(),
+                count,
+                update_body_mass,
+            )
+        };
+        if applied {
+            self.state_mut()
+                .ledger
+                .finish_contact_turnover(next_contact_epoch);
+        }
+        drop(_call);
+        Ok(applied)
+    }
+
     /// Tries to replace a shape's geometry with a sphere.
     pub fn set_shape_sphere(&mut self, shape_id: ShapeId, sphere: &Sphere) -> Result<()> {
         callback_state::check_not_in_callback()?;

@@ -256,6 +256,9 @@ impl World {
         if count > 1 {
             return Err(Error::UnsupportedOnWasm);
         }
+        if self.state()._task_context.is_some() {
+            task_system::ensure_pool_capacity(count as usize);
+        }
         let _call = self.enter_world_call()?;
         unsafe { ffi::b3World_SetWorkerCount(self.raw(), count) };
         Ok(())

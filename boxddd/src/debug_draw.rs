@@ -254,6 +254,19 @@ pub enum DebugShapeGeometry {
         /// Flattened child shapes.
         children: Vec<DebugCompoundChild>,
     },
+    /// Sparse voxel grid summary snapshot.
+    Voxel {
+        /// Local-space origin of interior cell `(0, 0, 0)`.
+        origin: Vec3,
+        /// Uniform cell edge length in meters.
+        cell_size: f32,
+        /// Interior cell counts `[x, y, z]`.
+        cell_counts: [i32; 3],
+        /// Tight local-space occupied bounds.
+        aabb: Aabb,
+        /// Number of solid interior cells.
+        solid_cell_count: i32,
+    },
 }
 
 impl DebugShapeGeometry {
@@ -267,6 +280,7 @@ impl DebugShapeGeometry {
             Self::Mesh { .. } => Some(ShapeType::Mesh),
             Self::HeightField { .. } => Some(ShapeType::HeightField),
             Self::Compound { .. } => Some(ShapeType::Compound),
+            Self::Voxel { .. } => Some(ShapeType::Voxel),
         }
     }
 }
@@ -783,6 +797,7 @@ unsafe fn snapshot_debug_shape(
             ShapeType::Mesh => snapshot_mesh_ptr(raw.__bindgen_anon_1.mesh)?,
             ShapeType::HeightField => snapshot_height_field_ptr(raw.__bindgen_anon_1.heightField)?,
             ShapeType::Compound => snapshot_compound_ptr(raw.__bindgen_anon_1.compound)?,
+            ShapeType::Voxel => snapshot_voxel_ptr(raw.__bindgen_anon_1.voxel)?,
         }
     };
     let shape_id = provenance
@@ -807,8 +822,20 @@ unsafe fn snapshot_child_shape(raw: ffi::b3ChildShape) -> SnapshotResult<DebugSh
             }
             ShapeType::Compound => Err("nested compound debug child is not supported by Box3D"),
             ShapeType::HeightField => Err("height-field debug child is not supported by Box3D"),
+            ShapeType::Voxel => Err("voxel debug child is not supported by Box3D"),
         }
     }
+}
+
+unsafe fn snapshot_voxel_ptr(ptr: *const ffi::b3VoxelData) -> SnapshotResult<DebugShapeGeometry> {
+    let voxel = unsafe { ptr.as_ref() }.ok_or("debug voxel pointer was null")?;
+    Ok(DebugShapeGeometry::Voxel {
+        origin: Vec3::from_raw(voxel.origin),
+        cell_size: voxel.cellSize,
+        cell_counts: [voxel.cellCountX, voxel.cellCountY, voxel.cellCountZ],
+        aabb: Aabb::from_raw(voxel.tightLocalAABB),
+        solid_cell_count: voxel.solidCellCount,
+    })
 }
 
 unsafe fn snapshot_sphere_ptr(ptr: *const ffi::b3Sphere) -> SnapshotResult<DebugShapeGeometry> {

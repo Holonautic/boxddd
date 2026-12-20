@@ -1119,7 +1119,7 @@ fn apply_body_settings_to_world(
     world.set_body_angular_damping(body_id, settings.angular_damping)?;
     world.enable_body_sleep(body_id, settings.sleep_enabled)?;
     world.set_body_bullet(body_id, settings.bullet)?;
-    world.set_body_motion_locks(body_id, settings.motion_locks)
+    world.set_body_fixed_rotation(body_id, settings.fixed_rotation)
 }
 
 fn create_joint(

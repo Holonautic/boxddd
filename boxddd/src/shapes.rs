@@ -319,6 +319,14 @@ impl PreparedShapeDef<'_> {
         })
     }
 
+    pub(crate) fn create_voxel(
+        self,
+        body: ffi::b3BodyId,
+        voxel: &crate::voxel::VoxelData,
+    ) -> ffi::b3ShapeId {
+        self.invoke(|raw| unsafe { ffi::b3CreateVoxelShape(body, raw, voxel.as_ptr().cast_mut()) })
+    }
+
     pub(crate) fn create_compound(
         self,
         body: ffi::b3BodyId,
@@ -3294,6 +3302,8 @@ pub enum ShapeType {
     Mesh,
     /// Sphere shape.
     Sphere,
+    /// Sparse 8x8x8-brick voxel grid shape.
+    Voxel,
 }
 
 impl ShapeType {
@@ -3306,6 +3316,7 @@ impl ShapeType {
             ffi::b3ShapeType_b3_hullShape => Some(Self::Hull),
             ffi::b3ShapeType_b3_meshShape => Some(Self::Mesh),
             ffi::b3ShapeType_b3_sphereShape => Some(Self::Sphere),
+            ffi::b3ShapeType_b3_voxelShape => Some(Self::Voxel),
             _ => None,
         }
     }

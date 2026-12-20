@@ -3,7 +3,7 @@
 use bevy_ecs::prelude::{Component, Entity};
 use bevy_math::Vec3;
 use boxddd::{
-    BodyId, BodyType, Filter, Foundation, JointId, MotionLocks, ShapeDef, ShapeId, SurfaceMaterial,
+    BodyId, BodyType, Filter, Foundation, JointId, ShapeDef, ShapeId, SurfaceMaterial,
 };
 
 /// Body type to create for an entity that participates in the physics world.
@@ -44,8 +44,8 @@ pub struct BodySettings {
     pub sleep_enabled: bool,
     /// Whether the body uses bullet-style continuous collision handling.
     pub bullet: bool,
-    /// Per-axis translation and rotation locks.
-    pub motion_locks: MotionLocks,
+    /// Whether the body's rotation is locked.
+    pub fixed_rotation: bool,
 }
 
 impl BodySettings {
@@ -73,7 +73,7 @@ impl Default for BodySettings {
             angular_damping: 0.0,
             sleep_enabled: true,
             bullet: false,
-            motion_locks: MotionLocks::new(false, false, false, false, false, false),
+            fixed_rotation: false,
         }
     }
 }

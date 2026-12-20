@@ -1,7 +1,7 @@
 # Box3D public B3_API coverage classification for boxddd.
 # Format: symbol|status|area|header|note
-# status must be one of: safe, raw, omitted, deferred.
 # Keep this file deterministic; boxddd/tests/api_coverage.rs validates it against vendored headers.
+# status must be one of: safe, raw, omitted, deferred.
 b3Body_AllowFastRotation|safe|body|box3d.h|covered by current safe wrapper implementation
 b3Body_ApplyAngularImpulse|safe|body|box3d.h|covered by current safe wrapper implementation
 b3Body_ApplyForce|safe|body|box3d.h|covered by current safe wrapper implementation
@@ -85,6 +85,7 @@ b3Body_TimeOfImpactMover|raw|body|box3d.h|upstream box3d.h symbol accessed via b
 b3ClipVector|safe|collision|collision.h|covered by current safe wrapper implementation
 b3CloneAndTransformHull|safe|geometry_resources|collision.h|Hull::clone_transformed returns an owned RAII Hull after validation
 b3CloneHull|safe|geometry_resources|collision.h|Hull::try_clone returns an owned RAII Hull
+b3CloneVoxelData|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
 b3CollideCapsuleAndSphere|safe|collision|collision.h|covered by current safe wrapper implementation
 b3CollideCapsules|safe|collision|collision.h|covered by current safe wrapper implementation
 b3CollideHullAndCapsule|safe|collision|collision.h|covered by current safe wrapper implementation
@@ -107,6 +108,8 @@ b3ComputeMeshAABB|safe|collision|collision.h|covered by current safe wrapper imp
 b3ComputeQuatBetweenUnitVectors|safe|math|math_functions.h|Quat::between_unit_vectors validates finite unit vectors
 b3ComputeSphereAABB|safe|collision|collision.h|covered by current safe wrapper implementation
 b3ComputeSphereMass|safe|collision|collision.h|covered by current safe wrapper implementation
+b3ComputeVoxelAABB|safe|collision|collision.h|covered by current safe wrapper implementation
+b3ComputeVoxelMass|safe|collision|collision.h|covered by current safe wrapper implementation
 b3Contact_GetData|safe|core|box3d.h|World::contact_data returns owned ContactData after membership checks
 b3Contact_IsValid|safe|core|box3d.h|covered by current safe wrapper implementation
 b3CreateBakedCompoundShape|safe|shape|box3d.h|covered by current safe wrapper implementation
@@ -144,6 +147,8 @@ b3CreateSphericalJoint|safe|joints|box3d.h|covered by current safe wrapper imple
 b3CreateTireJoint|safe|joint|box3d.h|covered by current safe wrapper implementation
 b3CreateTorusMesh|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
 b3CreateTransformedHullShape|safe|shape|box3d.h|covered by current safe wrapper implementation
+b3CreateVoxelData|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
+b3CreateVoxelShape|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3CreateWave|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
 b3CreateWaveMesh|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
 b3CreateWeldJoint|safe|joints|box3d.h|covered by current safe wrapper implementation
@@ -167,6 +172,7 @@ b3DefaultShapeDef|safe|defaults|types.h|covered by current safe wrapper implemen
 b3DefaultSphericalJointDef|safe|joints|types.h|covered by current safe wrapper implementation
 b3DefaultSurfaceMaterial|safe|defaults|types.h|SurfaceMaterial::default uses the upstream Box3D material default
 b3DefaultTireJointDef|safe|joint|types.h|covered by current safe wrapper implementation
+b3DefaultVoxelDef|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
 b3DefaultWeldJointDef|safe|joints|types.h|covered by current safe wrapper implementation
 b3DefaultWheelJointDef|safe|joints|types.h|covered by current safe wrapper implementation
 b3DefaultWorldDef|safe|defaults|types.h|covered by current safe wrapper implementation
@@ -179,6 +185,7 @@ b3DestroyMesh|safe|geometry_resources|collision.h|covered by current safe wrappe
 b3DestroyPlayer|raw|core|box3d.h|upstream box3d.h symbol accessed via boxddd_sys::ffi until a safe wrapper is added
 b3DestroyRecording|safe|recording|box3d.h|covered by current safe wrapper implementation
 b3DestroyShape|safe|shape|box3d.h|covered by current safe wrapper implementation
+b3DestroyVoxelData|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
 b3DestroyWorld|safe|world|box3d.h|covered by current safe wrapper implementation
 b3DistanceJoint_EnableLimit|safe|joints|box3d.h|covered by current safe wrapper implementation
 b3DistanceJoint_EnableMotor|safe|joints|box3d.h|covered by current safe wrapper implementation
@@ -338,6 +345,8 @@ b3OverlapHeightField|safe|collision|collision.h|covered by current safe wrapper 
 b3OverlapHull|safe|collision|collision.h|covered by current safe wrapper implementation
 b3OverlapMesh|safe|collision|collision.h|covered by current safe wrapper implementation
 b3OverlapSphere|safe|collision|collision.h|covered by current safe wrapper implementation
+b3OverlapVoxel|safe|collision|collision.h|covered by current safe wrapper implementation
+b3PackVoxelHit|safe|collision|collision.h|covered by current safe wrapper implementation
 b3ParallelJoint_GetMaxTorque|safe|joints|box3d.h|covered by current safe wrapper implementation
 b3ParallelJoint_GetSpringDampingRatio|safe|joints|box3d.h|covered by current safe wrapper implementation
 b3ParallelJoint_GetSpringHertz|safe|joints|box3d.h|covered by current safe wrapper implementation
@@ -392,6 +401,7 @@ b3RayCastHollowSphere|safe|collision|collision.h|covered by current safe wrapper
 b3RayCastHull|safe|collision|collision.h|covered by current safe wrapper implementation
 b3RayCastMesh|safe|collision|collision.h|covered by current safe wrapper implementation
 b3RayCastSphere|safe|collision|collision.h|covered by current safe wrapper implementation
+b3RayCastVoxel|safe|collision|collision.h|covered by current safe wrapper implementation
 b3RecPlayer_DrawFrameQueries|safe|recording|box3d.h|covered by current safe wrapper implementation
 b3RecPlayer_GetBodyCount|safe|recording|box3d.h|covered by current safe wrapper implementation
 b3RecPlayer_GetBodyId|safe|recording|box3d.h|covered by current safe wrapper implementation
@@ -457,6 +467,7 @@ b3ShapeCastHeightField|safe|collision|collision.h|covered by current safe wrappe
 b3ShapeCastHull|safe|collision|collision.h|covered by current safe wrapper implementation
 b3ShapeCastMesh|safe|collision|collision.h|covered by current safe wrapper implementation
 b3ShapeCastSphere|safe|collision|collision.h|covered by current safe wrapper implementation
+b3ShapeCastVoxel|safe|collision|collision.h|covered by current safe wrapper implementation
 b3ShapeDistance|safe|collision|collision.h|covered by current safe wrapper implementation
 b3Shape_ApplyBuoyancy|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_ApplyWind|safe|shape|box3d.h|covered by current safe wrapper implementation
@@ -492,6 +503,7 @@ b3Shape_GetSphere|safe|shape|box3d.h|covered by current safe wrapper implementat
 b3Shape_GetSurfaceMaterial|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_GetType|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_GetUserData|raw|shape|box3d.h|explicit unsafe boxddd::raw user-data boundary
+b3Shape_GetVoxelData|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_GetWorld|omitted|shape|box3d.h|redundant with safe World ownership and membership checks
 b3Shape_IsSensor|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_IsValid|safe|shape|box3d.h|covered by current safe wrapper implementation
@@ -552,8 +564,14 @@ b3TireJoint_GetSuspensionLength|raw|joint|box3d.h|upstream box3d.h symbol access
 b3TireJoint_IsSaturated|raw|joint|box3d.h|upstream box3d.h symbol accessed via boxddd_sys::ffi until a safe wrapper is added
 b3TireJoint_SetBrakeForce|raw|joint|box3d.h|upstream box3d.h symbol accessed via boxddd_sys::ffi until a safe wrapper is added
 b3TireJoint_SetContact|raw|joint|box3d.h|upstream box3d.h symbol accessed via boxddd_sys::ffi until a safe wrapper is added
+b3UnpackVoxelHit|safe|collision|collision.h|covered by current safe wrapper implementation
 b3ValidateCompound|raw|collision|collision.h|upstream collision.h symbol accessed via boxddd_sys::ffi until a safe wrapper is added
 b3ValidateReplay|safe|recording|box3d.h|covered by current safe wrapper implementation
+b3VoxelData_FillBox|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
+b3VoxelData_GetCell|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
+b3VoxelData_GetExposedFaces|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
+b3VoxelData_SetCells|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
+b3VoxelShape_SetCells|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3WeldJoint_GetAngularDampingRatio|safe|joints|box3d.h|covered by current safe wrapper implementation
 b3WeldJoint_GetAngularHertz|safe|joints|box3d.h|covered by current safe wrapper implementation
 b3WeldJoint_GetLinearDampingRatio|safe|joints|box3d.h|covered by current safe wrapper implementation

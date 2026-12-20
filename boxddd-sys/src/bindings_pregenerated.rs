@@ -153,80 +153,45 @@ where
     }
 }
 pub const B3_ENABLE_VALIDATION: u32 = 0;
-/// This is used to indicate null for interfaces that work with indices instead of pointers
 pub const B3_NULL_INDEX: i32 = -1;
 pub const B3_HASH_INIT: u32 = 5381;
-/// https://en.wikipedia.org/wiki/Pi
 pub const B3_PI: f64 = 3.14159265359;
-/// Convenience macro to convert from degrees to radians.
 pub const B3_DEG_TO_RAD: f64 = 0.01745329251;
-/// Convenience macro to convert from radians to degrees.
 pub const B3_RAD_TO_DEG: f64 = 57.2957795131;
-/// Minimum scale used for scaling collision meshes, etc.
 pub const B3_MIN_SCALE: f64 = 0.01;
-/// Maximum parallel workers. Used for some fixed size arrays.
 pub const B3_MAX_WORKERS: u32 = 32;
-/** Maximum number of tasks queued per world step. b3EnqueueTaskCallback will never be called
- more than this per world step. This is related to B3_MAX_WORKERS. With 32 workers,
- the maximum observed task count is 130. This allows an external task system to use a fixed
- size array for Box3D task, which may help with creating stable user task pointers.*/
 pub const B3_MAX_TASKS: u32 = 256;
-/** Maximum number of colors in the constraint graph. Constraints that cannot
- find a color are added to the overflow set which are solved single-threaded.
- The compound barrel benchmark has minor overflow with 24 colors*/
 pub const B3_GRAPH_COLOR_COUNT: u32 = 24;
-/** Minimum contact point friction weight, lower bound for speculative points. Made small
- enough to be washed away by weights that hit 1.*/
 pub const B3_MIN_FRICTION_WEIGHT: f64 = 0.0000000001;
 pub const B3_MAX_WORLDS: u32 = 128;
-/** The maximum rotation of a body per time step. This limit is very large and is used
- to prevent numerical problems. You shouldn't need to adjust this.
- @warning increasing this to 0.5f * B3_PI or greater will break continuous collision.*/
 pub const B3_MAX_ROTATION: f64 = 0.7853981633975;
-/** The default contact recycling world angle threshold. For performance this value
- is cos(angle/2)^2. This value corresponds to 10 degrees.*/
 pub const B3_CONTACT_RECYCLE_ANGULAR_DISTANCE: f64 = 0.99240388;
-/** Per-shape AABB margin is a fraction of the shape extent (capped by B3_MAX_AABB_MARGIN).
- Small shapes get small margins; large shapes are clamped to the cap.*/
 pub const B3_AABB_MARGIN_FRACTION: f64 = 0.125;
-/// The time that a body must be still before it will go to sleep. In seconds.
 pub const B3_TIME_TO_SLEEP: f64 = 0.5;
-/// The maximum number of restitution iterations. Needed to avoid a solver overflow.
 pub const B3_MAX_RESTITUTION_ITERATIONS: u32 = 63;
-/** The maximum number of contact manifolds between shape pairs. Excess manifolds are dropped using heuristics until
- this number is reached. Culling can lead to contact dither across time steps. Contact recycling mitigates the
- dithering.*/
 pub const B3_MAX_MANIFOLDS: u32 = 8;
 pub const B3_MAX_MANIFOLD_POINTS: u32 = 4;
 pub const B3_GYROSCOPIC_ITERATIONS: u32 = 1;
-/// The maximum number of convex hull vertices. This is fixed for performance reasons.
 pub const B3_MAX_HULL_VERTICES: u32 = 128;
-/// The maximum number of convex hull faces.
 pub const B3_MAX_HULL_FACES: u32 = 128;
-/// The maximum number of convex hull edges. Full edges, not half-edges.
 pub const B3_MAX_HULL_EDGES: u32 = 128;
-/// Relative tolerance used to determine if two edges are parallel.
 pub const B3_PARALLEL_EDGE_TOL: f64 = 0.005;
-/// The maximum number points to use for shape cast proxies (swept point cloud).
 pub const B3_MAX_SHAPE_CAST_POINTS: u32 = 128;
-/// These generous limits allow for easy hashing. See b3ShapePairKey.
 pub const B3_SHAPE_POWER: u32 = 22;
 pub const B3_CHILD_POWER: u32 = 20;
 pub const B3_MAX_SHAPES: u32 = 4194304;
 pub const B3_MAX_CHILD_SHAPES: u32 = 1048576;
-/// Dynamic tree version for compatibility testing.
 pub const B3_DYNAMIC_TREE_VERSION: u64 = 2120997694728572561;
-/// 64-bit hull version. Useful for validating serialized data.
 pub const B3_HULL_VERSION: u64 = 7718670396882167283;
-/// 64-bit mesh version. Useful for validating serialized data.
 pub const B3_MESH_VERSION: u64 = 2641937288073990173;
-/// Indicates an isolated edge (treated as a cliff).
 pub const B3_BOUNDARY_EDGE_ANGLE: i32 = -128;
-/// This material index is used to designate holes in a height field.
+pub const B3_VOXEL_VERSION: u64 = 6219286587635609649;
+pub const B3_VOXEL_BRICK_EMPTY: u32 = 0;
+pub const B3_VOXEL_BRICK_FULL: u32 = 1;
+pub const B3_VOXEL_MAX_CELLS: u32 = 134217728;
+pub const B3_VOXEL_MAX_DIM: u32 = 32766;
 pub const B3_HEIGHT_FIELD_HOLE: u32 = 255;
-/// 64-bit height-field version. Useful for validating serialized data.
 pub const B3_HEIGHT_FIELD_VERSION: u64 = 6514917109010325965;
-/// The baked compound version depends on the mesh and hull versions.
 pub const B3_COMPOUND_VERSION: i64 = -3314889086713324257;
 /** Prototype for user allocation function.
 	@param size the allocation size in bytes
@@ -1065,8 +1030,10 @@ pub const b3ShapeType_b3_hullShape: b3ShapeType = 3;
 pub const b3ShapeType_b3_meshShape: b3ShapeType = 4;
 /// A sphere with an offset
 pub const b3ShapeType_b3_sphereShape: b3ShapeType = 5;
+/// A sparse brick-based solid voxel grid
+pub const b3ShapeType_b3_voxelShape: b3ShapeType = 6;
 /// The number of shape types
-pub const b3ShapeType_b3_shapeTypeCount: b3ShapeType = 6;
+pub const b3ShapeType_b3_shapeTypeCount: b3ShapeType = 7;
 /** Shape type
  @ingroup shape*/
 pub type b3ShapeType = ::std::os::raw::c_uint;
@@ -2943,6 +2910,77 @@ pub struct b3Mesh {
  no component may be very small in magnitude.*/
     pub scale: b3Vec3,
 }
+/** One 8x8x8 occupancy brick (64 bytes, one cache line): words[lz] stores the 8x8 XY slice with
+ bit index ((ly << 3) | lx).
+ @ingroup voxel*/
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3VoxelBrick {
+    pub words: [u64; 8usize],
+}
+/** Single cell edit for b3VoxelData_SetCells / b3VoxelShape_SetCells.
+ Coordinates accept [-1..=cellCount] to populate the 1-cell cross-chunk halo.
+ @ingroup voxel*/
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3VoxelEdit {
+    pub x: i16,
+    pub y: i16,
+    pub z: i16,
+    pub solid: u8,
+    pub material: u8,
+}
+/** Definition for creating a sparse 8x8x8-brick voxel grid.
+ @ingroup voxel*/
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3VoxelDef {
+    /// Local-space lower corner of interior cell (0, 0, 0).
+    pub origin: b3Vec3,
+    /// Uniform cell edge length in meters (> 0).
+    pub cellSize: f32,
+    /// Interior cell dimensions (1..=B3_VOXEL_MAX_DIM; product <= B3_VOXEL_MAX_CELLS).
+    pub cellCountX: ::std::os::raw::c_int,
+    pub cellCountY: ::std::os::raw::c_int,
+    pub cellCountZ: ::std::os::raw::c_int,
+    /// Optional initial mixed-brick pool capacity hint (0 = auto).
+    pub initialBrickCapacity: ::std::os::raw::c_int,
+    /// Used internally to detect a valid definition. DO NOT SET.
+    pub internalValue: ::std::os::raw::c_int,
+}
+/** Sparse indexed 8x8x8-brick voxel grid with a 1-brick padded halo directory and coarse
+ solid/surface brick bitsets. Reference-counted atomically across caller handles and shapes.
+ @ingroup voxel*/
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3VoxelData {
+    pub version: u64,
+    pub origin: b3Vec3,
+    pub cellSize: f32,
+    pub invCellSize: f32,
+    pub cellCountX: ::std::os::raw::c_int,
+    pub cellCountY: ::std::os::raw::c_int,
+    pub cellCountZ: ::std::os::raw::c_int,
+    pub brickCountX: ::std::os::raw::c_int,
+    pub brickCountY: ::std::os::raw::c_int,
+    pub brickCountZ: ::std::os::raw::c_int,
+    pub dirStrideY: ::std::os::raw::c_int,
+    pub dirStrideZ: ::std::os::raw::c_int,
+    pub solidCellCount: ::std::os::raw::c_int,
+    pub tightLocalAABB: b3AABB,
+    pub brickPoolCount: ::std::os::raw::c_int,
+    pub brickPoolCapacity: ::std::os::raw::c_int,
+    pub freeBrickHead: ::std::os::raw::c_int,
+    pub maskWordCount: ::std::os::raw::c_int,
+    pub directory: *mut u16,
+    pub solidBricks: *mut u64,
+    pub surfaceBricks: *mut u64,
+    pub bricks: *mut b3VoxelBrick,
+    pub brickMaterials: *mut u8,
+    pub bricksAlignPad: ::std::os::raw::c_int,
+    pub refCount: ::std::os::raw::c_int,
+    pub shapeCount: ::std::os::raw::c_int,
+}
 /// Data used to create a height field. No pointers are held to this data.
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -3563,6 +3601,8 @@ pub union b3DebugShape__bindgen_ty_1 {
     pub mesh: *const b3Mesh,
     ///< Sphere shape.
     pub sphere: *const b3Sphere,
+    ///< Voxel shape.
+    pub voxel: *const b3VoxelData,
 }
 /** This struct is passed to b3World_Draw to draw a debug view of the simulation world.
  Callbacks receive world coordinates. In large world mode the translation is double precision so
@@ -4172,6 +4212,102 @@ unsafe extern "C" {
     ) -> *const b3CompoundData;
 }
 unsafe extern "C" {
+    /// Use this to initialize a voxel grid definition.
+    pub fn b3DefaultVoxelDef() -> b3VoxelDef;
+}
+unsafe extern "C" {
+    /** Create a sparse 8x8x8-brick voxel grid. Returned handle owns one reference (refCount = 1).
+ Release with b3DestroyVoxelData.*/
+    pub fn b3CreateVoxelData(def: *const b3VoxelDef) -> *mut b3VoxelData;
+}
+unsafe extern "C" {
+    /** Release one caller reference to a voxel grid. Frees memory when the last reference (caller
+ handles and attached shapes) is released. Safe to pass NULL.*/
+    pub fn b3DestroyVoxelData(data: *mut b3VoxelData);
+}
+unsafe extern "C" {
+    /// Deep-clone a voxel grid. Returned handle owns one independent reference (refCount = 1).
+    pub fn b3CloneVoxelData(source: *const b3VoxelData) -> *mut b3VoxelData;
+}
+unsafe extern "C" {
+    /** Apply cell edits (including 1-cell halo coordinates in [-1..=cellCount]) to a voxel grid.
+ Not safe concurrently with readers or other writers on the same b3VoxelData instance.*/
+    pub fn b3VoxelData_SetCells(
+        data: *mut b3VoxelData,
+        edits: *const b3VoxelEdit,
+        count: ::std::os::raw::c_int,
+    );
+}
+unsafe extern "C" {
+    /** Fill a half-open box [x0, x1) x [y0, y1) x [z0, z1) clamped to [-1, cellCount + 1).
+ Not safe concurrently with readers or other writers on the same b3VoxelData instance.*/
+    pub fn b3VoxelData_FillBox(
+        data: *mut b3VoxelData,
+        x0: ::std::os::raw::c_int,
+        y0: ::std::os::raw::c_int,
+        z0: ::std::os::raw::c_int,
+        x1: ::std::os::raw::c_int,
+        y1: ::std::os::raw::c_int,
+        z1: ::std::os::raw::c_int,
+        solid: bool,
+    );
+}
+unsafe extern "C" {
+    /** Query whether cell (x, y, z) is occupied. Accepts halo coordinates [-1..=cellCount];
+ returns false outside that range. Thread-safe for concurrent reads.*/
+    pub fn b3VoxelData_GetCell(
+        data: *const b3VoxelData,
+        x: ::std::os::raw::c_int,
+        y: ::std::os::raw::c_int,
+        z: ::std::os::raw::c_int,
+    ) -> bool;
+}
+unsafe extern "C" {
+    /** Return the 6-bit exposed-face mask (+X=0x01, -X=0x02, +Y=0x04, -Y=0x08, +Z=0x10, -Z=0x20)
+ for an interior occupied cell (x, y, z), consulting the 1-cell halo. Returns 0 if empty or
+ outside interior bounds. Thread-safe for concurrent reads.*/
+    pub fn b3VoxelData_GetExposedFaces(
+        data: *const b3VoxelData,
+        x: ::std::os::raw::c_int,
+        y: ::std::os::raw::c_int,
+        z: ::std::os::raw::c_int,
+    ) -> u8;
+}
+unsafe extern "C" {
+    /** Pack interior cell coordinates (x, y, z) and face code (0..5 cardinal ±X,±Y,±Z, 6 convex edge,
+ 7 convex corner/interior) into a non-negative int32_t triangleIndex. Returns -1 on invalid input.*/
+    pub fn b3PackVoxelHit(
+        data: *const b3VoxelData,
+        x: ::std::os::raw::c_int,
+        y: ::std::os::raw::c_int,
+        z: ::std::os::raw::c_int,
+        faceCode: ::std::os::raw::c_int,
+    ) -> i32;
+}
+unsafe extern "C" {
+    /// Unpack a triangleIndex produced by b3PackVoxelHit. Returns false if invalid or out of range.
+    pub fn b3UnpackVoxelHit(
+        data: *const b3VoxelData,
+        packed: i32,
+        x: *mut ::std::os::raw::c_int,
+        y: *mut ::std::os::raw::c_int,
+        z: *mut ::std::os::raw::c_int,
+        faceCode: *mut ::std::os::raw::c_int,
+    ) -> bool;
+}
+unsafe extern "C" {
+    /** Compute exact analytical mass, center of mass, and full 3x3 inertia tensor for a voxel grid
+ using the 256-entry brick moment LUT. Thread-safe for concurrent reads.*/
+    pub fn b3ComputeVoxelMass(data: *const b3VoxelData, density: f32) -> b3MassData;
+}
+unsafe extern "C" {
+    /// Compute the bounding box of a transformed voxel grid (tight occupied interior cell AABB).
+    pub fn b3ComputeVoxelAABB(
+        data: *const b3VoxelData,
+        transform: b3Transform,
+    ) -> b3AABB;
+}
+unsafe extern "C" {
     /// Compute mass properties of a sphere
     pub fn b3ComputeSphereMass(shape: *const b3Sphere, density: f32) -> b3MassData;
 }
@@ -4273,6 +4409,14 @@ unsafe extern "C" {
     ) -> bool;
 }
 unsafe extern "C" {
+    /// Overlap shape versus voxel grid (exact solid interior containment)
+    pub fn b3OverlapVoxel(
+        data: *const b3VoxelData,
+        shapeTransform: b3Transform,
+        proxy: *const b3ShapeProxy,
+    ) -> bool;
+}
+unsafe extern "C" {
     /** Ray cast versus sphere in local space. A zero length ray is a point query. Initial overlap
  reports a hit at the ray origin with zero fraction and zero normal.*/
     pub fn b3RayCastSphere(
@@ -4327,6 +4471,13 @@ unsafe extern "C" {
     ) -> b3CastOutput;
 }
 unsafe extern "C" {
+    /// Ray cast versus voxel grid in local space (two-level brick 3D-DDA with exact t = 0 solid interior hits).
+    pub fn b3RayCastVoxel(
+        data: *const b3VoxelData,
+        input: *const b3RayCastInput,
+    ) -> b3CastOutput;
+}
+unsafe extern "C" {
     /// Shape cast versus a sphere. Initial overlap is treated as a miss.
     pub fn b3ShapeCastSphere(
         shape: *const b3Sphere,
@@ -4365,6 +4516,13 @@ unsafe extern "C" {
     /// Shape cast versus a height field. Initial overlap is treated as a miss.
     pub fn b3ShapeCastHeightField(
         shape: *const b3HeightFieldData,
+        input: *const b3ShapeCastInput,
+    ) -> b3CastOutput;
+}
+unsafe extern "C" {
+    /// Shape cast versus a voxel grid in local space. Initial overlap returns hit=true, fraction=0.
+    pub fn b3ShapeCastVoxel(
+        data: *const b3VoxelData,
         input: *const b3ShapeCastInput,
     ) -> b3CastOutput;
 }
@@ -5969,6 +6127,40 @@ unsafe extern "C" {
         def: *mut b3ShapeDef,
         compound: *const b3CompoundData,
     ) -> b3ShapeId;
+}
+unsafe extern "C" {
+    /** Create a voxel shape and attach it to a static, kinematic, or dynamic body.
+ Ownership: this retains one atomic reference on `data` (incrementing its refCount and shapeCount).
+ The caller may call b3DestroyVoxelData(data) immediately afterwards or after destroying the shape/world;
+ memory is freed only when the last reference is released. Do not mutate `data` directly through
+ b3VoxelData_SetCells/FillBox while any live shape references it; use b3VoxelShape_SetCells instead.
+ To share initial geometry across multiple independent mutable shapes, either pass distinct clones
+ (b3CloneVoxelData) or let b3VoxelShape_SetCells copy-on-write detach when shapeCount > 1.
+ @return the shape id for accessing the shape, or b3_nullShapeId on invalid input*/
+    pub fn b3CreateVoxelShape(
+        bodyId: b3BodyId,
+        def: *const b3ShapeDef,
+        data: *mut b3VoxelData,
+    ) -> b3ShapeId;
+}
+unsafe extern "C" {
+    /** Get read-only access to the voxel grid attached to a voxel shape.
+ Thread-safe for concurrent reads while the world is not mutating this shape via b3VoxelShape_SetCells.*/
+    pub fn b3Shape_GetVoxelData(shapeId: b3ShapeId) -> *const b3VoxelData;
+}
+unsafe extern "C" {
+    /** Mutate cells on a live voxel shape in place (or copy-on-write if shared across multiple shapes).
+ Refreshes surfaceBricks and tightLocalAABB, moves the broadphase proxy only when the AABB leaves fatAABB,
+ invalidates contact recycling and wakes bodies overlapping the world dirtyAABB inflated by
+ (B3_SPECULATIVE_DISTANCE + B3_CONTACT_RECYCLE_DISTANCE), and optionally recomputes dynamic body mass.
+ Requires the world to be unlocked (between b3World_Step calls).
+ @return true if edits were applied (false on invalid shape/world or locked world)*/
+    pub fn b3VoxelShape_SetCells(
+        shapeId: b3ShapeId,
+        edits: *const b3VoxelEdit,
+        count: ::std::os::raw::c_int,
+        updateBodyMass: bool,
+    ) -> bool;
 }
 unsafe extern "C" {
     /** Destroy a shape. You may defer the body mass update which can improve performance if several

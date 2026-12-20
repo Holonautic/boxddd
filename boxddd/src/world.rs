@@ -420,7 +420,7 @@ pub(crate) struct WorldState {
     pub(crate) backing_quarantine: Vec<ShapeResource>,
     pub(crate) callbacks: WorldCallbacks,
     pub(crate) event_scratch: EventScratch,
-    _task_context: Option<Box<task_system::InstalledTaskContext>>,
+    pub(crate) _task_context: Option<Box<task_system::InstalledTaskContext>>,
     pub(crate) active_recording: Option<Rc<RecordingActivity>>,
     pub(crate) debug_shapes: Box<DebugShapeRegistry>,
     #[cfg(all(target_arch = "wasm32", boxddd_wasm_provider))]
@@ -439,6 +439,7 @@ pub(crate) enum ShapeResource {
     Mesh { _data: MeshData },
     HeightField { _data: HeightField },
     Compound { _data: Compound },
+    Voxel { _data: crate::voxel::VoxelData },
 }
 
 mod body_api;

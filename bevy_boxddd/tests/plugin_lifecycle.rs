@@ -199,7 +199,6 @@ fn bodies_and_simple_colliders_are_created_and_cleaned_up() {
 #[test]
 fn body_settings_create_and_update_native_body_properties() {
     let mut app = physics_app(BoxdddPhysicsSettings::default());
-    let initial_locks = boxddd::MotionLocks::new(false, true, false, true, false, true);
     let entity = app
         .world_mut()
         .spawn((
@@ -210,7 +209,7 @@ fn body_settings_create_and_update_native_body_properties() {
                 angular_damping: 0.3,
                 sleep_enabled: false,
                 bullet: true,
-                motion_locks: initial_locks,
+                fixed_rotation: true,
             },
             Transform::from_xyz(0.0, 2.0, 0.0),
         ))
@@ -227,17 +226,16 @@ fn body_settings_create_and_update_native_body_properties() {
         assert_eq!(world.body_angular_damping(body_id).unwrap(), 0.3);
         assert!(!world.body_sleep_enabled(body_id).unwrap());
         assert!(world.body_bullet(body_id).unwrap());
-        assert_eq!(world.body_motion_locks(body_id).unwrap(), initial_locks);
+        assert!(world.is_body_fixed_rotation(body_id).unwrap());
     }
 
-    let updated_locks = boxddd::MotionLocks::new(true, false, true, false, true, false);
     app.world_mut().entity_mut(entity).insert(BodySettings {
         gravity_scale: 1.5,
         linear_damping: 0.4,
         angular_damping: 0.6,
         sleep_enabled: true,
         bullet: false,
-        motion_locks: updated_locks,
+        fixed_rotation: false,
     });
     run_fixed_frames(&mut app, 2);
 
@@ -248,7 +246,7 @@ fn body_settings_create_and_update_native_body_properties() {
     assert_eq!(world.body_angular_damping(body_id).unwrap(), 0.6);
     assert!(world.body_sleep_enabled(body_id).unwrap());
     assert!(!world.body_bullet(body_id).unwrap());
-    assert_eq!(world.body_motion_locks(body_id).unwrap(), updated_locks);
+    assert!(!world.is_body_fixed_rotation(body_id).unwrap());
 }
 
 #[test]
