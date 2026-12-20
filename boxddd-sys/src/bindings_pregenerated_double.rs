@@ -474,6 +474,26 @@ unsafe extern "C" {
     pub fn b3GetLengthUnitsPerMeter() -> f32;
 }
 unsafe extern "C" {
+    /// Set runtime collision tolerances in meters (scaled by b3GetLengthUnitsPerMeter()).
+    pub fn b3SetCollisionTolerances(
+        linearSlop: f32,
+        speculativeDistance: f32,
+        meshRestOffset: f32,
+    );
+}
+unsafe extern "C" {
+    /// Get the current linear slop in meters.
+    pub fn b3GetLinearSlop() -> f32;
+}
+unsafe extern "C" {
+    /// Get the current speculative distance in meters.
+    pub fn b3GetSpeculativeDistance() -> f32;
+}
+unsafe extern "C" {
+    /// Get the current mesh rest offset in meters.
+    pub fn b3GetMeshRestOffset() -> f32;
+}
+unsafe extern "C" {
     /// Set the threshold for logging stalls.
     pub fn b3SetStallThreshold(seconds: f32);
 }
@@ -6009,6 +6029,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Get the maximum spring torque in newtons * meters
     pub fn b3MotorJoint_GetMaxSpringTorque(jointId: b3JointId) -> f32;
+}
+unsafe extern "C" {
+    /// Reset accumulated linear and angular warm-start impulses on a motor joint to zero.
+    pub fn b3MotorJoint_ResetImpulse(jointId: b3JointId);
 }
 unsafe extern "C" {
     /** Create a filter joint.

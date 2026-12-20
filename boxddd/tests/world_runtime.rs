@@ -363,3 +363,23 @@ fn a_rebuilt_static_tree_is_no_deeper_and_finds_the_same() {
     world.step(1.0 / 60.0, 4).unwrap();
 }
 
+#[test]
+fn collision_tolerances_validate_and_round_trip() {
+    let orig = boxddd::collision_tolerances();
+    assert_eq!(orig, (0.005, 0.02, 0.005));
+
+    assert!(boxddd::set_collision_tolerances(0.0, 0.02, 0.005).is_err());
+    assert!(boxddd::set_collision_tolerances(-0.001, 0.02, 0.005).is_err());
+    assert!(boxddd::set_collision_tolerances(f32::NAN, 0.02, 0.005).is_err());
+    assert!(boxddd::set_collision_tolerances(0.005, 0.02, 0.004).is_err());
+    assert!(boxddd::set_collision_tolerances(0.005, 0.005, 0.005).is_err());
+    assert!(boxddd::set_collision_tolerances(0.005, 0.01, 0.02).is_err());
+    assert_eq!(boxddd::collision_tolerances(), orig);
+
+    boxddd::set_collision_tolerances(0.0025, 0.015, 0.003).unwrap();
+    assert_eq!(boxddd::collision_tolerances(), (0.0025, 0.015, 0.003));
+
+    boxddd::set_collision_tolerances(orig.0, orig.1, orig.2).unwrap();
+    assert_eq!(boxddd::collision_tolerances(), orig);
+}
+

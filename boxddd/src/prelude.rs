@@ -25,7 +25,8 @@ pub use crate::{
     WorldDefBuilder, WorldTransform, allocated_byte_count, clip_vector, closest_point_on_segment,
     collide_capsule_and_sphere, collide_capsules, collide_hull_and_capsule,
     collide_hull_and_sphere, collide_hulls, collide_spheres, collide_triangle_and_capsule,
-    collide_triangle_and_hull, collide_triangle_and_sphere, compute_cos_sin, deterministic_atan2,
-    get_sweep_transform, is_double_precision, line_distance, segment_distance, shape_cast_pair,
+    collide_triangle_and_hull, collide_triangle_and_sphere, collision_tolerances,
+    compute_cos_sin, deterministic_atan2, get_sweep_transform, is_double_precision,
+    line_distance, segment_distance, set_collision_tolerances, shape_cast_pair,
     shape_distance, solve_planes, steiner_inertia, sweep_transform, time_of_impact, version,
 };

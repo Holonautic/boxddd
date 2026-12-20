@@ -156,7 +156,8 @@ pub use types::{
 };
 pub use world::{
     ExplosionDef, ExplosionDefBuilder, StepOutcome, World, WorldDef, WorldDefBuilder,
-    allocated_byte_count, is_double_precision, version,
+    allocated_byte_count, collision_tolerances, is_double_precision, set_collision_tolerances,
+    version,
 };
 
 #[doc(hidden)]
