@@ -224,6 +224,31 @@ impl VoxelData {
         })
     }
 
+    /// Retains an additional reference to this voxel grid without copying.
+    ///
+    /// Mutating either handle via [`Self::set_cells`] / [`Self::fill_box`] or
+    /// attaching to a shape mutated via `World::set_voxel_cells` detaches
+    /// copy-on-write when `refCount > 1`.
+    pub fn share(&self) -> Result<Self> {
+        callback_state::check_not_in_callback()?;
+        let foundation_lease = Foundation::get()?.acquire_ordinary()?;
+        let ptr = unsafe { ffi::b3ShareVoxelData(self.as_ptr().cast_mut()) };
+        let raw = NonNull::new(ptr).ok_or(Error::NativeFailure)?;
+        Ok(Self {
+            inner: Some(VoxelDataInner {
+                raw,
+                _foundation_lease: foundation_lease,
+                _not_sync: PhantomData,
+            }),
+        })
+    }
+
+    /// Returns whether more than one handle or live shape references this voxel grid.
+    #[inline]
+    pub fn is_shared(&self) -> bool {
+        unsafe { ffi::b3VoxelData_IsShared(self.as_ptr()) }
+    }
+
     /// Applies a batch of cell edits (accepts halo coordinates `[-1..=cell_count]`).
     pub fn set_cells(&mut self, edits: &[VoxelEdit]) -> Result<()> {
         callback_state::check_not_in_callback()?;
@@ -231,6 +256,9 @@ impl VoxelData {
             .map_err(|_| validation::invalid("voxel.edits", InvalidValueReason::OutOfRange))?;
         if count == 0 {
             return Ok(());
+        }
+        if self.is_shared() {
+            *self = self.clone_data()?;
         }
         let raw_edits = edits_as_raw_slice(edits);
         unsafe { ffi::b3VoxelData_SetCells(self.as_mut_ptr(), raw_edits.as_ptr(), count) };
@@ -241,6 +269,9 @@ impl VoxelData {
     /// clamped to `[-1, cell_count + 1)`.
     pub fn fill_box(&mut self, min: [i32; 3], max: [i32; 3], solid: bool) -> Result<()> {
         callback_state::check_not_in_callback()?;
+        if self.is_shared() {
+            *self = self.clone_data()?;
+        }
         unsafe {
             ffi::b3VoxelData_FillBox(
                 self.as_mut_ptr(),

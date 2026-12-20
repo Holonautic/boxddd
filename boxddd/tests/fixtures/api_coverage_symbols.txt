@@ -309,7 +309,6 @@ b3MakeOffsetBoxHull|safe|geometry_resources|collision.h|covered by current safe 
 b3MakeQuatFromMatrix|safe|math|math_functions.h|Quat::from_matrix validates Matrix3 input
 b3MakeScaledBoxHull|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
 b3MakeTransformedBoxHull|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
-b3Mesh_SetFlatSeamEdges|raw|collision|collision.h|fork collision.h symbol accessed directly via boxddd_sys::ffi
 b3MotionLockJoint_EnableAngularLock|raw|joint|box3d.h|upstream box3d.h symbol accessed via boxddd_sys::ffi until a safe wrapper is added
 b3MotionLockJoint_EnableLinearLock|raw|joint|box3d.h|upstream box3d.h symbol accessed via boxddd_sys::ffi until a safe wrapper is added
 b3MotionLockJoint_IsAngularLockEnabled|raw|joint|box3d.h|upstream box3d.h symbol accessed via boxddd_sys::ffi until a safe wrapper is added
@@ -512,6 +511,7 @@ b3Shape_SetCapsule|safe|shape|box3d.h|covered by current safe wrapper implementa
 b3Shape_SetDensity|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_SetFilter|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_SetFriction|safe|shape|box3d.h|covered by current safe wrapper implementation
+b3ShareVoxelData|safe|geometry_resources|collision.h|VoxelData::share retains an atomic refcount without copying
 b3Shape_SetHull|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_SetMesh|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_SetMeshMaterial|safe|shape|box3d.h|covered by current safe wrapper implementation
@@ -570,6 +570,7 @@ b3ValidateReplay|safe|recording|box3d.h|covered by current safe wrapper implemen
 b3VoxelData_FillBox|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
 b3VoxelData_GetCell|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
 b3VoxelData_GetExposedFaces|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
+b3VoxelData_IsShared|safe|geometry_resources|collision.h|VoxelData::is_shared reads atomic refCount > 1
 b3VoxelData_SetCells|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
 b3VoxelShape_SetCells|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3WeldJoint_GetAngularDampingRatio|safe|joints|box3d.h|covered by current safe wrapper implementation

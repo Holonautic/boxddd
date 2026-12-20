@@ -439,7 +439,6 @@ pub(crate) enum ShapeResource {
     Mesh { _data: MeshData },
     HeightField { _data: HeightField },
     Compound { _data: Compound },
-    Voxel { _data: crate::voxel::VoxelData },
 }
 
 mod body_api;

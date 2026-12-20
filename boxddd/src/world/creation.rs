@@ -26,7 +26,7 @@ enum ShapeCreation<'a> {
     },
     HeightField,
     Compound,
-    Voxel,
+    Voxel(crate::voxel::VoxelData),
 }
 
 impl ExpectedShapeType {
@@ -377,13 +377,16 @@ impl World {
         self.check_owner_healthy()?;
         let prepared = def.prepare(ShapeMaterialUsage::PerTriangle)?;
         let pending = self.state_mut().ledger.reserve_shape(body_id)?;
+        // `b3CreateVoxelShape` retains its own atomic reference on `voxel`, so
+        // the world ledger must not pin a redundant caller handle (which would
+        // keep `refCount == 2` and trigger a copy-on-write clone on first edit).
         self.create_shape_from_prepared(
             body_id,
             prepared,
             pending,
-            Some(ShapeResource::Voxel { _data: voxel }),
+            None,
             ExpectedShapeType::Exact(ShapeType::Voxel),
-            ShapeCreation::Voxel,
+            ShapeCreation::Voxel(voxel),
         )
     }
 
@@ -444,12 +447,7 @@ impl World {
                 };
                 prepared.create_compound(raw_body, compound)
             }
-            ShapeCreation::Voxel => {
-                let Some(ShapeResource::Voxel { _data: voxel }) = backing.resource() else {
-                    unreachable!("voxel creation requires voxel backing")
-                };
-                prepared.create_voxel(raw_body, voxel)
-            }
+            ShapeCreation::Voxel(voxel) => prepared.create_voxel(raw_body, &voxel),
         };
         let result = finish_shape_creation(
             ShapeFinishContext {

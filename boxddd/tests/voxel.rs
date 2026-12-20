@@ -165,4 +165,25 @@ fn voxel_data_is_send_and_supports_halo_edits_clone_mass_and_queries() {
     // Worker pool resize check ([OPT-B]).
     world.set_worker_count(2).expect("set worker count");
     assert_eq!(world.worker_count().expect("worker count"), 2);
+
+    // Refcounted share() avoids deep copies and detaches copy-on-write on mutation.
+    let mut cached = VoxelData::new(&VoxelDef::new(8, 8, 8, 0.1)).expect("cached");
+    cached.fill_box([0, 0, 0], [4, 4, 4], true).expect("fill cached");
+    assert!(!cached.is_shared());
+    let mut shared = cached.share().expect("share");
+    assert!(cached.is_shared() && shared.is_shared());
+    shared.set_cells(&[VoxelEdit::new(0, 0, 0, false, 0)]).expect("detach on set_cells");
+    assert!(!cached.is_shared() && !shared.is_shared());
+    assert_eq!(cached.solid_cell_count(), 64);
+    assert_eq!(shared.solid_cell_count(), 63);
+    let shape_handle = cached.share().expect("share for shape");
+    let body = world.create_body(foundation.body_def()).expect("shared body");
+    let shape = world
+        .create_voxel_shape(body, &foundation.shape_def(), shape_handle)
+        .expect("shared shape");
+    assert!(cached.is_shared());
+    assert!(world.set_voxel_cells(shape, &[VoxelEdit::new(1, 0, 0, false, 0)], false).expect("cow edit"));
+    assert_eq!(cached.solid_cell_count(), 64);
+    assert_eq!(world.shape_voxel_data(shape).expect("data").solid_cell_count(), 63);
+    assert!(!cached.is_shared());
 }

@@ -4092,15 +4092,6 @@ unsafe extern "C" {
     ) -> *mut b3MeshData;
 }
 unsafe extern "C" {
-    /** Mark boundary edges on a mesh as flat seam continuations into an adjacent mesh piece.
- Each entry of flatEdgeMask corresponds to one triangle; bits 0, 1, 2 mark edges
- (0->1), (1->2), (2->0). Zeroes edgeAngles for those boundary edges, refreshes
- vertexFlags and vertexRings in place (replacing seam boundary cliffs with outward
- continuation tangents), and updates mesh->hash.
- Call at most once per cooked mesh immediately after creation (before adding to a shape).*/
-    pub fn b3Mesh_SetFlatSeamEdges(data: *mut b3MeshData, flatEdgeMask: *const u8);
-}
-unsafe extern "C" {
     /// Destroy a mesh.
     pub fn b3DestroyMesh(mesh: *mut b3MeshData);
 }
@@ -4231,6 +4222,15 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Deep-clone a voxel grid. Returned handle owns one independent reference (refCount = 1).
     pub fn b3CloneVoxelData(source: *const b3VoxelData) -> *mut b3VoxelData;
+}
+unsafe extern "C" {
+    /** Retain an additional caller reference to a voxel grid without copying (increments refCount).
+ Release the returned handle with b3DestroyVoxelData. Safe to pass NULL.*/
+    pub fn b3ShareVoxelData(data: *mut b3VoxelData) -> *mut b3VoxelData;
+}
+unsafe extern "C" {
+    /// Return true if more than one handle or attached shape currently references this voxel grid.
+    pub fn b3VoxelData_IsShared(data: *const b3VoxelData) -> bool;
 }
 unsafe extern "C" {
     /** Apply cell edits (including 1-cell halo coordinates in [-1..=cellCount]) to a voxel grid.
@@ -6138,7 +6138,7 @@ unsafe extern "C" {
  memory is freed only when the last reference is released. Do not mutate `data` directly through
  b3VoxelData_SetCells/FillBox while any live shape references it; use b3VoxelShape_SetCells instead.
  To share initial geometry across multiple independent mutable shapes, either pass distinct clones
- (b3CloneVoxelData) or let b3VoxelShape_SetCells copy-on-write detach when shapeCount > 1.
+ (b3CloneVoxelData) or let b3VoxelShape_SetCells copy-on-write detach when refCount > 1.
  @return the shape id for accessing the shape, or b3_nullShapeId on invalid input*/
     pub fn b3CreateVoxelShape(
         bodyId: b3BodyId,

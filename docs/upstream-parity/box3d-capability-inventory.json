@@ -2797,15 +2797,6 @@
       "wasm_source_double": "required-supported"
     },
     {
-      "name": "b3Mesh_SetFlatSeamEdges",
-      "native_default": "required-supported",
-      "native_double": "required-supported",
-      "wasm_provider_default_symbol": "required-supported",
-      "wasm_provider_double_symbol": "intentionally-unsupported",
-      "wasm_source_default": "required-supported",
-      "wasm_source_double": "required-supported"
-    },
-    {
       "name": "b3MotionLockJoint_EnableAngularLock",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -4624,6 +4615,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3ShareVoxelData",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3Shape_SetHull",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -5138,6 +5138,15 @@
     },
     {
       "name": "b3VoxelData_GetExposedFaces",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3VoxelData_IsShared",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -6182,5 +6191,5 @@
     }
   ],
   "schema_version": 1,
-  "upstream_commit": "d188c506a8c80178dbf5657f223775200156134f"
+  "upstream_commit": "a9bb1cab0503bbd53c38d6e14855a6446a1cf86b"
 }
