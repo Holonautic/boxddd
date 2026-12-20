@@ -3005,6 +3005,7 @@ pub struct b3VoxelData {
     pub dirStrideY: ::std::os::raw::c_int,
     pub dirStrideZ: ::std::os::raw::c_int,
     pub solidCellCount: ::std::os::raw::c_int,
+    pub surfaceBrickCount: ::std::os::raw::c_int,
     pub tightLocalAABB: b3AABB,
     pub brickPoolCount: ::std::os::raw::c_int,
     pub brickPoolCapacity: ::std::os::raw::c_int,
@@ -3379,6 +3380,8 @@ pub const b3MeshContactFlags_b3_meshContactHullFace: b3MeshContactFlags = 1;
 pub const b3MeshContactFlags_b3_meshContactSnapped: b3MeshContactFlags = 2;
 ///< The contact is considered deep (2 * linear slop).
 pub const b3MeshContactFlags_b3_meshContactDeep: b3MeshContactFlags = 4;
+///< triangleIndex belongs to shapeB instead of shapeA (voxel pairs).
+pub const b3MeshContactFlags_b3_meshContactTriangleB: b3MeshContactFlags = 8;
 /// This gives debug information about how a contact point was generated.
 pub type b3MeshContactFlags = ::std::os::raw::c_uint;
 /// Separating axis test cache. Provides temporal acceleration of collision routines.

@@ -5,6 +5,10 @@ use super::*;
 /// Maximum number of points in a Box3D contact manifold.
 pub const MAX_MANIFOLD_POINTS: usize = 4;
 
+/// `mesh_flags` bit indicating `triangle_index` belongs to shape B rather than shape A
+/// (set for compound-vs-voxel and swapped voxel-vs-voxel contacts).
+pub const MESH_CONTACT_TRIANGLE_B: u8 = ffi::b3MeshContactFlags_b3_meshContactTriangleB as u8;
+
 /// One point in a contact manifold.
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Copy, Clone, Debug, Default, PartialEq)]
@@ -25,13 +29,21 @@ pub struct ManifoldPoint {
     pub normal_velocity: f32,
     /// Feature id used by Box3D to track contact persistence.
     pub feature_id: u32,
-    /// Triangle index for mesh or height-field contacts, or Box3D's sentinel value.
+    /// Triangle index for mesh or height-field contacts, packed voxel hit, or Box3D's sentinel value.
     pub triangle_index: i32,
     /// Whether this contact point persisted from the previous step.
     pub persisted: bool,
+    /// Mesh/voxel contact flags (`b3MeshContactFlags`, including [`MESH_CONTACT_TRIANGLE_B`]).
+    pub mesh_flags: u8,
 }
 
 impl ManifoldPoint {
+    /// Returns `true` when `triangle_index` addresses shape B instead of shape A.
+    #[inline]
+    pub const fn triangle_on_b(&self) -> bool {
+        (self.mesh_flags & MESH_CONTACT_TRIANGLE_B) != 0
+    }
+
     /// Converts a raw Box3D manifold point into the Rust value type.
     #[inline]
     pub const fn from_raw(raw: ffi::b3ManifoldPoint) -> Self {
@@ -46,6 +58,7 @@ impl ManifoldPoint {
             feature_id: raw.featureId,
             triangle_index: raw.triangleIndex,
             persisted: raw.persisted,
+            mesh_flags: raw.meshFlags,
         }
     }
 }
