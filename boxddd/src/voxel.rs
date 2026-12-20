@@ -86,7 +86,9 @@ impl VoxelDef {
                 InvalidValueReason::OutOfRange,
             ));
         }
-        if self.initial_brick_capacity < 0 {
+        if self.initial_brick_capacity < 0
+            || self.initial_brick_capacity > (u16::MAX as i32 - 2)
+        {
             return Err(validation::invalid(
                 "voxel_def.initial_brick_capacity",
                 InvalidValueReason::OutOfRange,
@@ -329,8 +331,11 @@ impl VoxelData {
     }
 
     /// Computes the world/local AABB of this voxel grid under `transform`.
-    pub fn compute_aabb(&self, transform: Transform) -> Aabb {
-        Aabb::from_raw(unsafe { ffi::b3ComputeVoxelAABB(self.as_ptr(), transform.into_raw()) })
+    pub fn compute_aabb(&self, transform: Transform) -> Result<Aabb> {
+        transform.validate()?;
+        Ok(Aabb::from_raw(unsafe {
+            ffi::b3ComputeVoxelAABB(self.as_ptr(), transform.into_raw())
+        }))
     }
 
     #[inline]
@@ -452,8 +457,11 @@ impl<'a> ShapeVoxelData<'a> {
     }
 
     /// Computes the AABB of this voxel grid under `transform`.
-    pub fn compute_aabb(&self, transform: Transform) -> Aabb {
-        Aabb::from_raw(unsafe { ffi::b3ComputeVoxelAABB(self.raw, transform.into_raw()) })
+    pub fn compute_aabb(&self, transform: Transform) -> Result<Aabb> {
+        transform.validate()?;
+        Ok(Aabb::from_raw(unsafe {
+            ffi::b3ComputeVoxelAABB(self.raw, transform.into_raw())
+        }))
     }
 }
 

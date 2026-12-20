@@ -147,6 +147,21 @@ fn voxel_data_is_send_and_supports_halo_edits_clone_mass_and_queries() {
     let m_after = world.body_mass(dyn_body).expect("mass after");
     assert!(m_after < m_before);
 
+    // Reject overflowing initial brick capacity and invalid transforms.
+    assert!(
+        VoxelData::new(&VoxelDef::new(8, 8, 8, 0.1).with_initial_brick_capacity(i32::MAX)).is_err()
+    );
+    let shape_vox = world.shape_voxel_data(ground_shape).expect("shape voxel data");
+    assert!(
+        shape_vox
+            .compute_aabb(Transform::new(
+                Vec3::new(f32::NAN, 0.0, 0.0),
+                boxddd::Quat::IDENTITY,
+            ))
+            .is_err()
+    );
+    assert!(shape_vox.compute_aabb(Transform::IDENTITY).is_ok());
+
     // Worker pool resize check ([OPT-B]).
     world.set_worker_count(2).expect("set worker count");
     assert_eq!(world.worker_count().expect("worker count"), 2);
