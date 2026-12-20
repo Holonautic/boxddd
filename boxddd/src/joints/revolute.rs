@@ -59,6 +59,26 @@ impl World {
         })
     }
 
+    /// Tries to set the maximum spring torque, in newton-meters, on a revolute joint.
+    pub fn set_revolute_joint_max_spring_torque(
+        &mut self,
+        joint_id: JointId,
+        torque: f32,
+    ) -> Result<()> {
+        callback_state::check_not_in_callback()?;
+        validation::nonnegative("revolute_joint.max_spring_torque", torque)?;
+        family_method!(self, joint_id, JointType::Revolute, {
+            unsafe { ffi::b3RevoluteJoint_SetMaxSpringTorque(joint_id.into_raw(), torque) };
+        })
+    }
+
+    /// Returns the maximum spring torque, in newton-meters, of a revolute joint.
+    pub fn revolute_joint_max_spring_torque(&self, joint_id: JointId) -> Result<f32> {
+        family_method!(self, joint_id, JointType::Revolute, {
+            unsafe { ffi::b3RevoluteJoint_GetMaxSpringTorque(joint_id.into_raw()) }
+        })
+    }
+
     /// Tries to set the target angle, in radians, on a revolute joint.
     pub fn set_revolute_joint_target_angle(
         &mut self,

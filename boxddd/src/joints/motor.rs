@@ -203,4 +203,12 @@ impl World {
             unsafe { ffi::b3MotorJoint_GetMaxSpringTorque(joint_id.into_raw()) }
         })
     }
+
+    /// Resets accumulated linear and angular warm-start impulses on a motor joint to zero.
+    pub fn reset_motor_joint_impulse(&mut self, joint_id: JointId) -> Result<()> {
+        callback_state::check_not_in_callback()?;
+        family_method!(self, joint_id, JointType::Motor, {
+            unsafe { ffi::b3MotorJoint_ResetImpulse(joint_id.into_raw()) };
+        })
+    }
 }

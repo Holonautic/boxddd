@@ -31,7 +31,10 @@ fn explicit_public_try_functions_are_allowlisted() {
         .collect();
     assert_eq!(
         allowlisted,
-        [(Path::new("shapes.rs"), "try_clone")],
+        [
+            (Path::new("shapes.rs"), "try_clone"),
+            (Path::new("shapes.rs"), "try_clone"),
+        ],
         "explicit public try_* functions must be reviewed and allowlisted: {public_try_functions:#?}"
     );
 }

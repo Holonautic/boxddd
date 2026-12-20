@@ -57,7 +57,6 @@ fn foundation_subprocess_case() {
     match case.as_str() {
         "uninitialized" => {
             let native_length_before = unsafe { ffi::b3GetLengthUnitsPerMeter() };
-            let native_stall_before = unsafe { ffi::b3GetStallThreshold() };
 
             assert_eq!(
                 Foundation::get().unwrap_err(),
@@ -93,10 +92,6 @@ fn foundation_subprocess_case() {
                 unsafe { ffi::b3GetLengthUnitsPerMeter() }.to_bits(),
                 native_length_before.to_bits()
             );
-            assert_eq!(
-                unsafe { ffi::b3GetStallThreshold() }.to_bits(),
-                native_stall_before.to_bits()
-            );
         }
         "custom_config" => {
             let config = FoundationConfig {
@@ -110,10 +105,6 @@ fn foundation_subprocess_case() {
             assert_eq!(
                 unsafe { ffi::b3GetLengthUnitsPerMeter() }.to_bits(),
                 config.length_units_per_meter.to_bits()
-            );
-            assert_eq!(
-                unsafe { ffi::b3GetStallThreshold() }.to_bits(),
-                0.25_f32.to_bits()
             );
 
             let world_def = foundation.world_def();
@@ -147,10 +138,6 @@ fn foundation_subprocess_case() {
                 unsafe { ffi::b3GetLengthUnitsPerMeter() }.to_bits(),
                 config.length_units_per_meter.to_bits()
             );
-            assert_eq!(
-                unsafe { ffi::b3GetStallThreshold() }.to_bits(),
-                0.25_f32.to_bits()
-            );
         }
         "disabled_sentinel" => {
             let foundation = Foundation::initialize(FoundationConfig {
@@ -161,10 +148,6 @@ fn foundation_subprocess_case() {
             assert_eq!(
                 foundation.config().stall_threshold,
                 StallThreshold::Disabled
-            );
-            assert_eq!(
-                unsafe { ffi::b3GetStallThreshold() }.to_bits(),
-                f32::MAX.to_bits()
             );
             assert!(std::ptr::eq(
                 foundation,
@@ -378,12 +361,6 @@ fn foundation_subprocess_case() {
             let compound =
                 Compound::single_sphere(Sphere::new(Vec3::ZERO, 1.0), SurfaceMaterial::default())
                     .unwrap();
-            assert_eq!(foundation.activity().ordinary_owners, 1);
-            assert_eq!(replay_error(), Error::FoundationBusy);
-            let bytes = compound.into_bytes().unwrap();
-            assert_eq!(foundation.activity().ordinary_owners, 1);
-            assert_eq!(replay_error(), Error::FoundationBusy);
-            let compound = bytes.into_compound().unwrap();
             assert_eq!(foundation.activity().ordinary_owners, 1);
             assert_eq!(replay_error(), Error::FoundationBusy);
             drop(compound);

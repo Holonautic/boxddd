@@ -159,7 +159,6 @@ pub const B3_MIN_SCALE: f64 = 0.01;
 pub const B3_MAX_WORKERS: u32 = 32;
 pub const B3_MAX_TASKS: u32 = 256;
 pub const B3_GRAPH_COLOR_COUNT: u32 = 24;
-pub const B3_CONTACT_MANIFOLD_COUNT_BUCKETS: u32 = 8;
 pub const B3_MIN_FRICTION_WEIGHT: f64 = 0.0000000001;
 pub const B3_MAX_WORLDS: u32 = 128;
 pub const B3_MAX_ROTATION: f64 = 0.7853981633975;
@@ -167,6 +166,7 @@ pub const B3_CONTACT_RECYCLE_ANGULAR_DISTANCE: f64 = 0.99240388;
 pub const B3_AABB_MARGIN_FRACTION: f64 = 0.125;
 pub const B3_TIME_TO_SLEEP: f64 = 0.5;
 pub const B3_MAX_RESTITUTION_ITERATIONS: u32 = 63;
+pub const B3_MAX_MANIFOLDS: u32 = 8;
 pub const B3_MAX_MANIFOLD_POINTS: u32 = 4;
 pub const B3_GYROSCOPIC_ITERATIONS: u32 = 1;
 pub const B3_MAX_HULL_VERTICES: u32 = 128;
@@ -178,13 +178,13 @@ pub const B3_SHAPE_POWER: u32 = 22;
 pub const B3_CHILD_POWER: u32 = 20;
 pub const B3_MAX_SHAPES: u32 = 4194304;
 pub const B3_MAX_CHILD_SHAPES: u32 = 1048576;
-pub const B3_MAX_MESH_CONTACT_TRIANGLES: u32 = 512;
 pub const B3_DYNAMIC_TREE_VERSION: u64 = 2120997694728572561;
 pub const B3_HULL_VERSION: u64 = 7718670396882167283;
-pub const B3_MESH_VERSION: i64 = -6148651537399239945;
+pub const B3_MESH_VERSION: u64 = 2641937288073990173;
+pub const B3_BOUNDARY_EDGE_ANGLE: i32 = -128;
 pub const B3_HEIGHT_FIELD_HOLE: u32 = 255;
-pub const B3_HEIGHT_FIELD_VERSION: i64 = -8196016980499085064;
-pub const B3_COMPOUND_VERSION: u64 = 6917164024065484789;
+pub const B3_HEIGHT_FIELD_VERSION: u64 = 6514917109010325965;
+pub const B3_COMPOUND_VERSION: i64 = -3314889086713324257;
 /** Prototype for user allocation function.
 	@param size the allocation size in bytes
 	@param alignment the required alignment, guaranteed to be a power of 2*/
@@ -352,13 +352,6 @@ pub struct b3Plane {
     pub offset: f32,
 }
 unsafe extern "C" {
-    /** Compute an approximate arctangent in the range [-pi, pi]
- This is hand coded for cross-platform determinism. The atan2f
- function in the standard library is not cross-platform deterministic.
-	Accurate to around 0.0023 degrees.*/
-    pub fn b3Atan2(y: f32, x: f32) -> f32;
-}
-unsafe extern "C" {
     /** Compute the cosine and sine of an angle in radians. Implemented
  for cross-platform determinism.*/
     pub fn b3ComputeCosSin(radians: f32) -> b3CosSin;
@@ -462,6 +455,29 @@ unsafe extern "C" {
     /// Get the current length units per meter.
     pub fn b3GetLengthUnitsPerMeter() -> f32;
 }
+unsafe extern "C" {
+    /** Set runtime collision tolerances in meters (scaled by b3GetLengthUnitsPerMeter()).
+ Defaults are linearSlop = 0.005f, speculativeDistance = 0.02f, meshRestOffset = 0.005f.
+ Requires linearSlop > 0, meshRestOffset >= linearSlop, and meshRestOffset < speculativeDistance.
+ @warning This should be modified at application startup before creating worlds.*/
+    pub fn b3SetCollisionTolerances(
+        linearSlop: f32,
+        speculativeDistance: f32,
+        meshRestOffset: f32,
+    );
+}
+unsafe extern "C" {
+    /// Get the current linear slop in meters.
+    pub fn b3GetLinearSlop() -> f32;
+}
+unsafe extern "C" {
+    /// Get the current speculative distance in meters.
+    pub fn b3GetSpeculativeDistance() -> f32;
+}
+unsafe extern "C" {
+    /// Get the current mesh rest offset in meters.
+    pub fn b3GetMeshRestOffset() -> f32;
+}
 /// World id references a world instance. This should be treated as an opaque handle.
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -502,6 +518,31 @@ pub struct b3ContactId {
     pub padding: i16,
     pub generation: u32,
 }
+///< Finding pairs of potentially colliding shapes. The broad-phase.
+pub const b3TaskType_b3_taskPairs: b3TaskType = 0;
+///< Computing contact manifolds. The narrow-phase.
+pub const b3TaskType_b3_taskCollide: b3TaskType = 1;
+///< Rebuilding the bounding volume hierarchy. A long running side task.
+pub const b3TaskType_b3_taskTreeRebuild: b3TaskType = 2;
+///< Splitting an island in order to let an island sleep.
+pub const b3TaskType_b3_taskIslandSplit: b3TaskType = 3;
+///< Solving constraints.
+pub const b3TaskType_b3_taskSolver: b3TaskType = 4;
+///< Updating body transforms and shape bounding boxes.
+pub const b3TaskType_b3_taskFinalize: b3TaskType = 5;
+///< Continuous collision detection.
+pub const b3TaskType_b3_taskContinuous: b3TaskType = 6;
+///< Sensor overlaps and events.
+pub const b3TaskType_b3_taskSensors: b3TaskType = 7;
+///< The type count.
+pub const b3TaskType_b3_taskTypeCount: b3TaskType = 8;
+/** The task type for the pull model.
+ @ingroup world*/
+pub type b3TaskType = ::std::os::raw::c_uint;
+unsafe extern "C" {
+    /// Helper to get a string for a task type.
+    pub fn b3GetTaskTypeName(type_: b3TaskType) -> *const ::std::os::raw::c_char;
+}
 /** Task interface
  This is the prototype for a Box3D task. Your task system is expected to run this callback on a
  worker thread, exactly once per enqueue, passing back the same taskContext pointer supplied to
@@ -518,14 +559,14 @@ pub type b3TaskCallback = ::std::option::Option<
  @param task the Box3D task to be called by the scheduler
  @param taskContext the Box3D context object that the scheduler must pass to the task
  @param userContext the scheduler context object that is opaque to Box3D
- @param taskName the Box3D task name that the scheduler can use for diagnostics
+ @param taskType the task type that the scheduler can use for diagnostics
  @ingroup world*/
 pub type b3EnqueueTaskCallback = ::std::option::Option<
     unsafe extern "C" fn(
         task: b3TaskCallback,
         taskContext: *mut ::std::os::raw::c_void,
         userContext: *mut ::std::os::raw::c_void,
-        taskName: *const ::std::os::raw::c_char,
+        taskType: b3TaskType,
     ) -> *mut ::std::os::raw::c_void,
 >;
 /** Finishes a user task object that wraps a Box3D task. This must block until the task has
@@ -535,6 +576,9 @@ pub type b3EnqueueTaskCallback = ::std::option::Option<
  do not call b3World_Step from inside a job: a job that blocks on its own sub-jobs without
  yielding its thread can deadlock. The in-tree scheduler instead runs other pending tasks on the
  waiting thread.
+ This callback is optional. Without it b3World_Step waits on an internal semaphore that the last
+ task of each phase signals, which suits task systems that can launch work but cannot wait on a
+ single task.
  @ingroup world*/
 pub type b3FinishTaskCallback = ::std::option::Option<
     unsafe extern "C" fn(
@@ -542,6 +586,36 @@ pub type b3FinishTaskCallback = ::std::option::Option<
         userContext: *mut ::std::os::raw::c_void,
     ),
 >;
+/** A task in the pull model.
+ @ingroup world*/
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3Task {
+    /// The task function.
+    pub fcn: b3TaskCallback,
+    /// The context that must be passed to the task function.
+    pub context: *mut ::std::os::raw::c_void,
+    /// The task type. Informational.
+    pub type_: b3TaskType,
+    /** Is this task deferred? This indicates that this task must be joined
+ at a later stage instead of immediately before the next stage.
+ @see b3TaskBatch::joinTasks*/
+    pub deferred: bool,
+}
+/** A batch of tasks for the pull model.
+ @ingroup world*/
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3TaskBatch {
+    /// The regular tasks that must be executed in this stage.
+    pub tasks: *const b3Task,
+    /// The task count.
+    pub count: ::std::os::raw::c_int,
+    /// Earlier tasks that must now be joined before the next stage.
+    pub joinTasks: *const b3Task,
+    /// The join task count.
+    pub joinCount: ::std::os::raw::c_int,
+}
 /** The user needs to be able to create debug draw shapes for multi-pass rendering to work
  efficiently. These user shapes are created and destroyed via callback so they can be bound to
  shape lifetime and scaling updates.
@@ -664,7 +738,8 @@ pub type b3CastResultFcn = ::std::option::Option<
         context: *mut ::std::os::raw::c_void,
     ) -> f32,
 >;
-/** Optional world capacities that can be use to avoid run-time allocations
+/** Optional world capacities that can be use to avoid run-time allocations. The biggest benefit of these it to avoid
+ the associated memory copy costs for large worlds.
  @ingroup world*/
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -731,7 +806,7 @@ pub struct b3WorldDef {
     pub workerCount: u32,
     /// function to spawn task
     pub enqueueTask: b3EnqueueTaskCallback,
-    /// function to finish a task
+    /// function to finish a task. Blocks and helps make progress.
     pub finishTask: b3FinishTaskCallback,
     /// User context that is provided to enqueueTask and finishTask
     pub userTaskContext: *mut ::std::os::raw::c_void,
@@ -767,24 +842,6 @@ pub const b3BodyType_b3_bodyTypeCount: b3BodyType = 3;
  simulation.
  @ingroup body*/
 pub type b3BodyType = ::std::os::raw::c_uint;
-/** Motion locks to restrict the body movement
- @ingroup body*/
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct b3MotionLocks {
-    /// Prevent translation along the x-axis
-    pub linearX: bool,
-    /// Prevent translation along the y-axis
-    pub linearY: bool,
-    /// Prevent translation along the z-axis
-    pub linearZ: bool,
-    /// Prevent rotation around the x-axis
-    pub angularX: bool,
-    /// Prevent rotation around the y-axis
-    pub angularY: bool,
-    /// Prevent rotation around the z-axis
-    pub angularZ: bool,
-}
 /** A body definition holds all the data needed to construct a rigid body.
  You can safely re-use body definitions. Shapes are added to a body after construction.
  Body definitions are temporary objects used to bundle creation parameters.
@@ -831,8 +888,9 @@ pub struct b3BodyDef {
     pub name: *const ::std::os::raw::c_char,
     /// Use this to store application specific body data.
     pub userData: *mut ::std::os::raw::c_void,
-    /// Motions locks to restrict linear and angular movement
-    pub motionLocks: b3MotionLocks,
+    /** Fully lock the rotation of this body by setting the inverse inertia tensor to zero. This also
+ keeps the angular velocity at zero.*/
+    pub fixedRotation: bool,
     /// Set this flag to false if this body should never fall asleep.
     pub enableSleep: bool,
     /// Is this body initially awake or sleeping?
@@ -1028,28 +1086,51 @@ unsafe extern "C" {
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct b3Profile {
+    ///<
     pub step: f32,
+    ///<
     pub pairs: f32,
+    ///<
     pub collide: f32,
+    ///<
     pub solve: f32,
+    ///<
     pub solverSetup: f32,
+    ///<
     pub constraints: f32,
+    ///<
     pub prepareConstraints: f32,
+    ///<
     pub integrateVelocities: f32,
+    ///<
     pub warmStart: f32,
+    ///<
     pub solveImpulses: f32,
+    ///<
     pub integratePositions: f32,
+    ///<
     pub relaxImpulses: f32,
+    ///<
     pub restitution: f32,
+    ///<
     pub storeImpulses: f32,
+    ///<
     pub splitIslands: f32,
+    ///<
     pub transforms: f32,
+    ///<
     pub sensorHits: f32,
+    ///<
     pub jointEvents: f32,
+    ///<
     pub hitEvents: f32,
+    ///<
     pub refit: f32,
+    ///<
     pub bullets: f32,
+    ///<
     pub sleepIslands: f32,
+    ///<
     pub sensors: f32,
 }
 /** Counters that give details of the simulation size.
@@ -1057,20 +1138,37 @@ pub struct b3Profile {
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct b3Counters {
+    ///<
     pub byteCount: i64,
+    ///<
     pub bodyCount: ::std::os::raw::c_int,
+    ///<
     pub shapeCount: ::std::os::raw::c_int,
+    ///<
     pub contactCount: ::std::os::raw::c_int,
+    ///<
     pub jointCount: ::std::os::raw::c_int,
+    ///<
     pub islandCount: ::std::os::raw::c_int,
+    ///<
     pub stackUsed: ::std::os::raw::c_int,
+    ///<
     pub arenaCapacity: ::std::os::raw::c_int,
+    ///<
     pub staticTreeHeight: ::std::os::raw::c_int,
+    ///<
     pub treeHeight: ::std::os::raw::c_int,
+    ///<
     pub satCallCount: ::std::os::raw::c_int,
+    ///<
     pub satCacheHitCount: ::std::os::raw::c_int,
+    ///<
     pub taskCount: ::std::os::raw::c_int,
+    ///<
+    pub enqueueCount: ::std::os::raw::c_int,
+    ///<
     pub colorCounts: [::std::os::raw::c_int; 24usize],
+    ///<
     pub manifoldCounts: [::std::os::raw::c_int; 8usize],
     /** Number of contacts touched by the collide pass
  graph contacts + awake-set non-touching*/
@@ -1095,6 +1193,8 @@ pub const b3JointType_b3_weldJoint: b3JointType = 7;
 pub const b3JointType_b3_wheelJoint: b3JointType = 8;
 pub const b3JointType_b3_moverJoint: b3JointType = 9;
 pub const b3JointType_b3_pogoJoint: b3JointType = 10;
+pub const b3JointType_b3_motionLockJoint: b3JointType = 11;
+pub const b3JointType_b3_tireJoint: b3JointType = 12;
 /** Joint type enumeration. This is useful because all joint types use b3JointId and sometimes you
  want to get the type of a joint.
  @ingroup joint*/
@@ -1288,6 +1388,29 @@ unsafe extern "C" {
  @ingroup parallel_joint*/
     pub fn b3DefaultParallelJointDef() -> b3ParallelJointDef;
 }
+/** A motion lock joint is designed to restriction motion to a point, line, plane. It
+ can also be used to simulate 2D planar motion. All restrictions are relative to the joint
+ frame in body A.
+ @ingroup motion_lock_joint*/
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3MotionLockJointDef {
+    /// Base joint definition
+    pub base: b3JointDef,
+    /// Lock movement along the x axis.
+    pub lockLinearX: bool,
+    /// Lock movement along the y axis.
+    pub lockLinearY: bool,
+    /// Lock movement along the z axis.
+    pub lockLinearZ: bool,
+    /// Only allow rotation about the frame A z-axis.
+    pub lockAngularXY: bool,
+}
+unsafe extern "C" {
+    /** Use this to initialize your joint definition.
+ @ingroup motion_lock_joint*/
+    pub fn b3DefaultMotionLockJointDef() -> b3MotionLockJointDef;
+}
 /** Prismatic joint definition. Body B may slide along the x-axis in local frame A.
  Body B cannot rotate relative to body A. The joint translation is zero when the
  local frame origins coincide in world space.
@@ -1341,6 +1464,8 @@ pub struct b3RevoluteJointDef {
     pub hertz: f32,
     /// The spring damping ratio, non-dimensional.
     pub dampingRatio: f32,
+    /// The maximum spring torque. Usually in newton-meters.
+    pub maxSpringTorque: f32,
     /// A flag to enable joint limits.
     pub enableLimit: bool,
     /// The lower angle for the joint limit in radians. Minimum of -0.99*pi radians.
@@ -1367,7 +1492,8 @@ unsafe extern "C" {
 pub struct b3SphericalJointDef {
     /// Base joint definition
     pub base: b3JointDef,
-    /// Enable a rotational spring that attempts to align the two joint frames.
+    /** Enable a rotational spring that attempts to align the two joint frames. Avoid creating a conflict
+ between the spring and the limits. A conflict can lead to undesirable rotation.*/
     pub enableSpring: bool,
     /** The spring stiffness Hertz, cycles per second. This may be clamped internally
  according to the time step to maintain stability. Non-negative number.*/
@@ -1390,15 +1516,66 @@ pub struct b3SphericalJointDef {
     pub enableMotor: bool,
     /// The maximum motor torque, typically in newton-meters. Non-negative number.
     pub maxMotorTorque: f32,
-    /** The desired motor angular velocity in radians per second. This is the relative angular
- velocity between the two bodies in world space.
- motorVelocity = angularVelocityB - angularVelocityA*/
+    /// The desired motor angular velocity in joint frame A in radians per second.
     pub motorVelocity: b3Vec3,
 }
 unsafe extern "C" {
     /** Use this to initialize your joint definition.
  @ingroup spherical_joint*/
     pub fn b3DefaultSphericalJointDef() -> b3SphericalJointDef;
+}
+/** Tire joint definition. The axle is along the local z-axis in body B.
+ @ingroup tire_joint*/
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3TireJointDef {
+    /// Base joint definition.
+    pub base: b3JointDef,
+    /// The contact normal.
+    pub normal: b3Vec3,
+    /// The wheel radius.
+    pub radius: f32,
+    /// The wheel half width.
+    pub halfWidth: f32,
+    /// The maximum suspension length.
+    pub maxSuspensionLength: f32,
+    /// The rest length can be longer than the suspension length to preload the spring.
+    pub restLength: f32,
+    /// The supension stiffness in Hertz.
+    pub suspensionHertz: f32,
+    /// The suspension damping ratio during extension. 1 for critical damping.
+    pub suspensionDampingRatio: f32,
+    /// The suspension damping ratio under compression.
+    pub bumpDampingRatio: f32,
+    /// Used to clamp the suspension force.
+    pub maxSuspensionForce: f32,
+    /// The bottom-out stiffness.
+    pub bumpStopHertz: f32,
+    /// The bottom-out damping ratio.
+    pub bumpStopDampingRatio: f32,
+    /// The lateral friction coeffiction.
+    pub lateralFriction: f32,
+    /// The longitudinal friction coefficient.
+    pub rollingFriction: f32,
+    /// The tire rolling resistance.
+    pub rollingResistance: f32,
+    /// The current brake force.
+    pub brakeForce: f32,
+    /// Used to offset the friction force vertically to reduce the chance of roll-over.
+    pub tireForceHeight: f32,
+    /// The suspension impulse brought forward from the previous tire joint.
+    pub suspensionImpulse: f32,
+    /// The bottom-out impulse brought forward from the previous tire joint.
+    pub stopImpulse: f32,
+    /// The lateral friction impulse brought forward from the previous tire joint.
+    pub lateralImpulse: f32,
+    /// The longitudinal friction impulse brought forward from the previous tire joint.
+    pub rollingImpulse: f32,
+}
+unsafe extern "C" {
+    /** Use this to initialize your joint definition.
+ @ingroup tire_joint*/
+    pub fn b3DefaultTireJointDef() -> b3TireJointDef;
 }
 /** Weld joint definition
  Connects two bodies together rigidly. This constraint provides springs to mimic
@@ -1592,6 +1769,16 @@ pub struct b3ContactHitEvent {
     pub normal: b3Vec3,
     /// The speed the shapes are approaching. Always positive. Typically in meters per second.
     pub approachSpeed: f32,
+    /** Linear velocity of body A's center of mass at the beginning of the time step, before the
+ solver resolved the hit. Zero for a static body.*/
+    pub linearVelocityA: b3Vec3,
+    /// Angular velocity of body A at the beginning of the time step. Zero for a static body.
+    pub angularVelocityA: b3Vec3,
+    /** Linear velocity of body B's center of mass at the beginning of the time step, before the
+ solver resolved the hit. Zero for a static body.*/
+    pub linearVelocityB: b3Vec3,
+    /// Angular velocity of body B at the beginning of the time step. Zero for a static body.
+    pub angularVelocityB: b3Vec3,
     /// User material on shape A
     pub userMaterialIdA: u64,
     /// User material on shape B
@@ -2186,7 +2373,7 @@ pub struct b3BodyTOIResult {
     pub point: b3Pos,
     /// The hit normal. Points from the body to the mover.
     pub normal: b3Vec3,
-    /// The sweep time of the collision.
+    /// The sweep time of the collision. Returns 1 for a miss.
     pub fraction: f32,
     /// The hit shape.
     pub shapeId: b3ShapeId,
@@ -2406,6 +2593,12 @@ pub struct b3MeshTriangle {
     ///< Index of vertex 3.
     pub index3: i32,
 }
+///< All edges are flat.
+pub const b3MeshVertexFlags_b3_flatVertex: b3MeshVertexFlags = 1;
+///< Any edge is concave.
+pub const b3MeshVertexFlags_b3_concaveVertex: b3MeshVertexFlags = 2;
+/// Mesh vertex flags. Used for ghost collision handling.
+pub type b3MeshVertexFlags = ::std::os::raw::c_uint;
 /// A mesh BVH node.
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -2641,7 +2834,8 @@ impl b3MeshNode__bindgen_ty_1__bindgen_ty_2 {
         __bindgen_bitfield_unit
     }
 }
-/** This is a sorted triangle collision bounding volume hierarchy.
+/** This is a sorted triangle collision bounding volume hierarchy. Offsets are a byte
+ count offset from the struct address.
  @note This struct has data hanging off the end and cannot be directly copied.*/
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -2660,26 +2854,29 @@ pub struct b3MeshData {
     pub treeHeight: i32,
     /// The number of degenerate triangles. Diagnostic.
     pub degenerateCount: i32,
-    /// Offset of the node array in bytes from the struct address.
+    /// Offset of the node array.
     pub nodeOffset: i32,
     /// The number of BVH nodes.
     pub nodeCount: i32,
-    /// Offset of the vertex array in bytes from the struct address.
+    /// Offset of the vertex array.
     pub vertexOffset: i32,
     /// The number of vertices.
     pub vertexCount: i32,
-    /// Offset of the triangle array in bytes from the struct address.
+    /// Offset of the triangle array.
     pub triangleOffset: i32,
     /// The number of triangles.
     pub triangleCount: i32,
-    /// Offset of the material array in bytes from the struct address.
+    /// Offset of the material array.
     pub materialOffset: i32,
     /// The number of materials.
     pub materialCount: i32,
-    /// Offset of the triangle flag array in bytes from the struct address.
+    /// Offset of the triangle flag array.
     pub flagsOffset: i32,
-    /// Explicit padding.
-    pub padding: i32,
+    pub edgeAngleOffset: i32,
+    /// Offset of the vertex flag array.
+    pub vertexFlagOffset: i32,
+    /// Offset the vertex neighbor angle ring.
+    pub vertexRingOffset: i32,
 }
 /// This allows mesh data to be re-used with different scales.
 #[repr(C)]
@@ -2753,10 +2950,12 @@ pub struct b3HeightFieldData {
     /** Offset of the flag array in bytes from the struct address.
  uint8_t, one per triangle.*/
     pub flagsOffset: i32,
+    /// Offset to the vertex ghost collision flag. Array of bits.
+    pub vertexFlagOffset: i32,
     /// Triangle winding.
     pub clockwise: u8,
     /// Explicit padding.
-    pub padding: [u8; 7usize],
+    pub padding: [u8; 3usize],
 }
 /// Definition for a capsule in a compound shape.
 #[repr(C)]
@@ -2991,6 +3190,8 @@ pub struct b3ManifoldPoint {
     pub triangleIndex: ::std::os::raw::c_int,
     /// Did this contact point exist in the previous step?
     pub persisted: bool,
+    pub triangleFeature: u8,
+    pub meshFlags: u8,
 }
 /** A contact manifold describes the contact points between colliding shapes.
  @note Box3D uses speculative collision so some contact points may be separated.*/
@@ -3001,11 +3202,11 @@ pub struct b3Manifold {
     pub points: [b3ManifoldPoint; 4usize],
     /// The unit normal vector in world space, points from shape A to shape B
     pub normal: b3Vec3,
-    /// Central friction angular impulse (applied about the normal)
+    /// Central friction angular impulse (applied about the normal). This is the result for the final internal sub-step.
     pub twistImpulse: f32,
-    /// Central friction linear impulse
+    /// Central friction linear impulse. This is the result for the final internal sub-step.
     pub frictionImpulse: b3Vec3,
-    /// Rolling resistance angular impulse
+    /// Rolling resistance angular impulse. This is the result for the final internal sub-step.
     pub rollingImpulse: b3Vec3,
     /// The number of contact points, will be 0 to 4
     pub pointCount: ::std::os::raw::c_int,
@@ -3041,6 +3242,14 @@ pub const b3TriangleFeature_b3_featureVertex2: b3TriangleFeature = 7;
 pub const b3TriangleFeature_b3_featureVertex3: b3TriangleFeature = 8;
 /// Cached triangle feature.
 pub type b3TriangleFeature = ::std::os::raw::c_uint;
+///< Normal is a hull face normal.
+pub const b3MeshContactFlags_b3_meshContactHullFace: b3MeshContactFlags = 1;
+///< The normal is snapped to the triangle normal.
+pub const b3MeshContactFlags_b3_meshContactSnapped: b3MeshContactFlags = 2;
+///< The contact is considered deep (2 * linear slop).
+pub const b3MeshContactFlags_b3_meshContactDeep: b3MeshContactFlags = 4;
+/// This gives debug information about how a contact point was generated.
+pub type b3MeshContactFlags = ::std::os::raw::c_uint;
 /// Separating axis test cache. Provides temporal acceleration of collision routines.
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -3086,6 +3295,8 @@ pub struct b3LocalManifoldPoint {
     pub pair: b3FeaturePair,
     /// The triangle index when collide with a mesh or height-field.
     pub triangleIndex: ::std::os::raw::c_int,
+    pub triangleFeature: u8,
+    pub meshFlags: u8,
 }
 /// A local manifold with no dynamic information. Used by b3Collide functions.
 #[repr(C)]
@@ -3101,18 +3312,8 @@ pub struct b3LocalManifold {
     pub pointCount: ::std::os::raw::c_int,
     /// The index of the triangle.
     pub triangleIndex: ::std::os::raw::c_int,
-    ///< Vertex 1 index.
-    pub i1: ::std::os::raw::c_int,
-    ///< Vertex 2 index.
-    pub i2: ::std::os::raw::c_int,
-    ///< Vertex 3 index.
-    pub i3: ::std::os::raw::c_int,
-    /// The squared distance of a sphere from a triangle. For ghost collision reduction.
-    pub squaredDistance: f32,
     /// The triangle feature involved.
     pub feature: b3TriangleFeature,
-    /// b3MeshEdgeFlags.
-    pub triangleFlags: ::std::os::raw::c_int,
 }
 pub const b3HexColor_b3_colorAliceBlue: b3HexColor = 15792383;
 pub const b3HexColor_b3_colorAntiqueWhite: b3HexColor = 16444375;
@@ -3494,7 +3695,8 @@ unsafe extern "C" {
     ) -> u64;
 }
 unsafe extern "C" {
-    /** Query an AABB for overlapping proxies. The callback function is called for each proxy that overlaps the supplied AABB.
+    /** Query an AABB for overlapping proxies. The callback function is called for each proxy that overlaps the supplied
+ AABB.
 	@return performance data*/
     pub fn b3DynamicTree_Query(
         tree: *const b3DynamicTree,
@@ -3506,17 +3708,18 @@ unsafe extern "C" {
     ) -> b3TreeStats;
 }
 unsafe extern "C" {
-    /** Query an AABB for the closest object. The callback function is called for each proxy that might be closest to the supplied
- point.
+    /** Query an AABB for the closest object. The callback function is called for each proxy that might be closest to the
+ supplied point.
  @param tree the dynamic tree to query
  @param point the query point
  @param maskBits proxies are skipped if the bit-wise AND with the proxy category bits is zero
- @param requireAllBits proxies are skipped if the bit-wise AND with the proxy category bits does not equal the maskBits
+ @param requireAllBits proxies are skipped if the bit-wise AND with the proxy category bits does not equal the
+ maskBits
  @param callback a user provided instance of b3TreeQueryClosestCallbackFcn
  @param context a user context object that is provided to the callback
- @param minDistanceSqr the initial and final minimum squared distance. Provide a small initial to restrict the search and
- improve performance. If the value is large this query has performance that scales linearly with the number of proxies and
- would be slower than a brute force search.
+ @param minDistanceSqr the initial and final minimum squared distance. Provide a small initial to restrict the search
+ and improve performance. If the value is large this query has performance that scales linearly with the number of
+ proxies and would be slower than a brute force search.
 	@return performance data*/
     pub fn b3DynamicTree_QueryClosest(
         tree: *const b3DynamicTree,
@@ -3645,8 +3848,13 @@ unsafe extern "C" {
     pub fn b3CreateComplexHull(radius: f32) -> *mut b3HullData;
 }
 unsafe extern "C" {
-    /** Create a generic convex hull. This can fail if B3_MAX_HULL_VERTICES, B3_MAX_HULL_FACES,
- or B3_MAX_HULL_EDGES is exceeded.*/
+    /** Create a generic convex hull from a point cloud. Fails on degenerate input such as fewer than four
+ points, coplanar points, or a hull thinner than the larger of B3_LINEAR_SLOP and 0.1% of its largest
+ extent. Also fails if B3_MAX_HULL_VERTICES, B3_MAX_HULL_FACES, or B3_MAX_HULL_EDGES is exceeded.
+ @param points the point cloud
+ @param pointCount the number of points
+ @param maxVertexCount the vertex limit of the result, clamped to [4, B3_MAX_HULL_VERTICES]
+ @return the hull or NULL on failure. Free it with b3DestroyHull.*/
     pub fn b3CreateHull(
         points: *const b3Vec3,
         pointCount: ::std::os::raw::c_int,
@@ -3666,7 +3874,7 @@ unsafe extern "C" {
     ) -> *mut b3HullData;
 }
 unsafe extern "C" {
-    /// Destroy a hull.
+    /// Destroy a hull. NULL is ignored.
     pub fn b3DestroyHull(hull: *mut b3HullData);
 }
 unsafe extern "C" {
@@ -3784,6 +3992,14 @@ unsafe extern "C" {
         degenerateTriangleIndices: *mut ::std::os::raw::c_int,
         degenerateCapacity: ::std::os::raw::c_int,
     ) -> *mut b3MeshData;
+}
+unsafe extern "C" {
+    /** Mark boundary edges on a mesh as flat seam continuations into an adjacent mesh piece.
+ Each entry of flatEdgeMask corresponds to one triangle; bits 0, 1, 2 mark edges
+ (0->1), (1->2), (2->0). Zeroes edgeAngles for those boundary edges, refreshes
+ vertexFlags and vertexRings in place (replacing seam boundary cliffs with outward
+ continuation tangents), and updates mesh->hash.*/
+    pub fn b3Mesh_SetFlatSeamEdges(data: *mut b3MeshData, flatEdgeMask: *const u8);
 }
 unsafe extern "C" {
     /// Destroy a mesh.
@@ -4107,7 +4323,8 @@ pub type b3MeshQueryFcn = ::std::option::Option<
     ) -> bool,
 >;
 unsafe extern "C" {
-    /** Query a mesh for triangles overlapping a bounding box in local space. May have false positives. Useful for debug draw.
+    /** Query a mesh for triangles overlapping a bounding box in local space. May have false positives. Useful for debug
+ draw.
  @param mesh the mesh to query, includes scale
  @param bounds the bounding box in local space
  @param fcn a user function to collect triangles
@@ -4120,7 +4337,8 @@ unsafe extern "C" {
     );
 }
 unsafe extern "C" {
-    /** Query a height field for triangles overlapping a bounding box in local space. May have false positives. Useful for debug draw.
+    /** Query a height field for triangles overlapping a bounding box in local space. May have false positives. Useful for
+ debug draw.
  @param heightField the height field to query
  @param bounds the bounding box in local space
  @param fcn a user function to collect triangles
@@ -4136,7 +4354,8 @@ unsafe extern "C" {
     /** Compute the closest points between two shapes represented as point clouds.
  b3SimplexCache cache is input/output. On the first call set b3SimplexCache.count to zero.
  The query runs in frame A, so the witness points and normal are returned in frame A.
- The underlying GJK algorithm may be debugged by passing in debug simplexes and capacity. You may pass in NULL and 0 for these.*/
+ The underlying GJK algorithm may be debugged by passing in debug simplexes and capacity. You may pass in NULL and 0
+ for these.*/
     pub fn b3ShapeDistance(
         input: *const b3DistanceInput,
         cache: *mut b3SimplexCache,
@@ -4145,8 +4364,9 @@ unsafe extern "C" {
     ) -> b3DistanceOutput;
 }
 unsafe extern "C" {
-    /** Perform a linear shape cast of shape B moving and shape A fixed. Determines the hit point, normal, and translation fraction.
- The query runs in frame A, so the hit point and normal are returned in frame A. Initially touching shapes are a miss.*/
+    /** Perform a linear shape cast of shape B moving and shape A fixed. Determines the hit point, normal, and translation
+ fraction. The query runs in frame A, so the hit point and normal are returned in frame A. Initially touching shapes
+ are a miss.*/
     pub fn b3ShapeCast(input: *const b3ShapeCastPairInput) -> b3CastOutput;
 }
 unsafe extern "C" {
@@ -4241,7 +4461,6 @@ unsafe extern "C" {
         v1: b3Vec3,
         v2: b3Vec3,
         v3: b3Vec3,
-        triangleFlags: ::std::os::raw::c_int,
         hullB: *const b3HullData,
         cache: *mut b3SATCache,
         enableSpeculative: bool,
@@ -4256,21 +4475,57 @@ unsafe extern "C" {
         sphereB: *const b3Sphere,
     );
 }
+unsafe extern "C" {
+    /// Collide a mesh and hull for testing.
+    pub fn b3CollideMeshAndHull(
+        manifolds: *mut b3Manifold,
+        capacity: ::std::os::raw::c_int,
+        mesh: *const b3Mesh,
+        hull: *const b3HullData,
+        transformBtoA: b3Transform,
+        enableSpeculative: bool,
+        handleGhosts: bool,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    /// Collide a mesh and sphere for testing.
+    pub fn b3CollideMeshAndSphere(
+        manifolds: *mut b3Manifold,
+        capacity: ::std::os::raw::c_int,
+        mesh: *const b3Mesh,
+        sphere: *const b3Sphere,
+        transformBtoA: b3Transform,
+        enableSpeculative: bool,
+        handleGhosts: bool,
+    ) -> ::std::os::raw::c_int;
+}
 /** This is used for computing 2D hulls in service of contact manifold simplification.
  Placed here for testing. Internal.*/
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct b3Point2D {
+    ///< 2D point
     pub p: b3Vec2,
+    ///< separation of the associated contact point
     pub separation: f32,
+    ///< original index of the associated contact point
     pub originalIndex: ::std::os::raw::c_int,
 }
+/// Keep collinear points.
+pub const b3Hull2DFlags_b3_hull2DKeepCollinear: b3Hull2DFlags = 1;
+/// Only merge identical points.
+pub const b3Hull2DFlags_b3_hull2DExactMerge: b3Hull2DFlags = 2;
+/// Order the output points by the input order.
+pub const b3Hull2DFlags_b3_hull2DIndexOrder: b3Hull2DFlags = 4;
+/// Options for how a 2D hull is built.
+pub type b3Hull2DFlags = ::std::os::raw::c_uint;
 unsafe extern "C" {
     /// Compute a 2D hull. Used internally for contact manifold simplification. Here for testing.
     pub fn b3Hull2D(
         pts: *mut b3Point2D,
         count: ::std::os::raw::c_int,
         hull: *mut b3Point2D,
+        flags: ::std::os::raw::c_int,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -4339,6 +4594,19 @@ unsafe extern "C" {
     );
 }
 unsafe extern "C" {
+    /** The pull model for tasking. Instead of getting task callbacks from b3World_Step you can call
+ this to kick off a step and get an array of tasks to execute.*/
+    pub fn b3World_BeginStep(
+        worldId: b3WorldId,
+        timeStep: f32,
+        subStepCount: ::std::os::raw::c_int,
+    ) -> b3TaskBatch;
+}
+unsafe extern "C" {
+    /// Call this after executing each task batch. The step is done when the batch is empty.
+    pub fn b3World_ContinueStep(worldId: b3WorldId) -> b3TaskBatch;
+}
+unsafe extern "C" {
     /// Call this to draw shapes and other debug draw data
     pub fn b3World_Draw(worldId: b3WorldId, draw: *mut b3DebugDraw, maskBits: u64);
 }
@@ -4368,7 +4636,7 @@ unsafe extern "C" {
     pub fn b3World_GetJointEvents(worldId: b3WorldId) -> b3JointEvents;
 }
 unsafe extern "C" {
-    /// Overlap test for all shapes that *potentially* overlap the provided AABB
+    /// Overlap test for all shapes that *potentially* overlap the provided AABB.
     pub fn b3World_OverlapAABB(
         worldId: b3WorldId,
         aabb: b3AABB,
@@ -4378,7 +4646,7 @@ unsafe extern "C" {
     ) -> b3TreeStats;
 }
 unsafe extern "C" {
-    /// Overlap test restricted to broad-phase trees selected by bodyTypeMask.
+    /// b3World_OverlapAABB restricted to broad-phase trees selected by bodyTypeMask (bit i = 1 << b3BodyType).
     pub fn b3World_OverlapAABBMasked(
         worldId: b3WorldId,
         aabb: b3AABB,
@@ -4401,7 +4669,7 @@ unsafe extern "C" {
     ) -> b3TreeStats;
 }
 unsafe extern "C" {
-    /// Overlap test restricted to broad-phase trees selected by bodyTypeMask.
+    /// b3World_OverlapShape restricted to broad-phase trees selected by bodyTypeMask (bit i = 1 << b3BodyType).
     pub fn b3World_OverlapShapeMasked(
         worldId: b3WorldId,
         origin: b3Pos,
@@ -4434,7 +4702,7 @@ unsafe extern "C" {
     ) -> b3TreeStats;
 }
 unsafe extern "C" {
-    /// Cast a ray restricted to broad-phase trees selected by bodyTypeMask.
+    /// b3World_CastRay restricted to broad-phase trees selected by bodyTypeMask (bit i = 1 << b3BodyType).
     pub fn b3World_CastRayMasked(
         worldId: b3WorldId,
         origin: b3Pos,
@@ -4473,7 +4741,7 @@ unsafe extern "C" {
     ) -> b3TreeStats;
 }
 unsafe extern "C" {
-    /// Cast a shape restricted to broad-phase trees selected by bodyTypeMask.
+    /// b3World_CastShape restricted to broad-phase trees selected by bodyTypeMask (bit i = 1 << b3BodyType).
     pub fn b3World_CastShapeMasked(
         worldId: b3WorldId,
         origin: b3Pos,
@@ -4481,6 +4749,53 @@ unsafe extern "C" {
         translation: b3Vec3,
         filter: b3QueryFilter,
         bodyTypeMask: u8,
+        fcn: b3CastResultFcn,
+        context: *mut ::std::os::raw::c_void,
+    ) -> b3TreeStats;
+}
+unsafe extern "C" {
+    /** Overlap test for all shapes that *potentially* overlap the provided AABB. This only considers static bodies,
+ so it may be invoked concurrently with b3World_Step. This is not thread-safe with creation and destruction
+ operations. This is a workaround for The Legend of California and may be removed later if the workaround is no
+ longer needed. This is not part of a strategy to make concurrent queries thread-safe.*/
+    pub fn b3World_OverlapAABB_Static(
+        worldId: b3WorldId,
+        aabb: b3AABB,
+        filter: b3QueryFilter,
+        fcn: b3OverlapResultFcn,
+        context: *mut ::std::os::raw::c_void,
+    ) -> b3TreeStats;
+}
+unsafe extern "C" {
+    /// Similar for shape overlap.
+    pub fn b3World_OverlapShape_Static(
+        worldId: b3WorldId,
+        origin: b3Pos,
+        proxy: *const b3ShapeProxy,
+        filter: b3QueryFilter,
+        fcn: b3OverlapResultFcn,
+        context: *mut ::std::os::raw::c_void,
+    ) -> b3TreeStats;
+}
+unsafe extern "C" {
+    /// Similar for cast ray.
+    pub fn b3World_CastRay_Static(
+        worldId: b3WorldId,
+        origin: b3Pos,
+        translation: b3Vec3,
+        filter: b3QueryFilter,
+        fcn: b3CastResultFcn,
+        context: *mut ::std::os::raw::c_void,
+    ) -> b3TreeStats;
+}
+unsafe extern "C" {
+    /// Similar for cast shape.
+    pub fn b3World_CastShape_Static(
+        worldId: b3WorldId,
+        origin: b3Pos,
+        proxy: *const b3ShapeProxy,
+        translation: b3Vec3,
+        filter: b3QueryFilter,
         fcn: b3CastResultFcn,
         context: *mut ::std::os::raw::c_void,
     ) -> b3TreeStats;
@@ -5344,12 +5659,12 @@ unsafe extern "C" {
     pub fn b3Body_Enable(bodyId: b3BodyId);
 }
 unsafe extern "C" {
-    /// Set the motion locks on this body.
-    pub fn b3Body_SetMotionLocks(bodyId: b3BodyId, locks: b3MotionLocks);
+    /// Fix the rotation of this body. Sets the angular velocity to zero.
+    pub fn b3Body_SetFixedRotation(bodyId: b3BodyId, flag: bool);
 }
 unsafe extern "C" {
-    /// Get the motion locks for this body.
-    pub fn b3Body_GetMotionLocks(bodyId: b3BodyId) -> b3MotionLocks;
+    /// Does this body have fixed rotation?
+    pub fn b3Body_IsFixedRotation(bodyId: b3BodyId) -> bool;
 }
 unsafe extern "C" {
     /** Set this body to be a bullet. A bullet does continuous collision detection
@@ -5867,20 +6182,41 @@ unsafe extern "C" {
 unsafe extern "C" {
     /** Apply a wind force to the body for this shape using the density of air. This considers
  the projected area of the shape in the wind direction. This also considers
- the relative velocity of the shape.
+ the relative velocity of the shape. This function returns early if the world has not been
+ stepped or it has been stepped with a zero time step. The wind is clamped internally for stability.
  @param shapeId the shape id
  @param wind the wind velocity in world space
  @param drag the drag coefficient, the force that opposes the relative velocity
  @param lift the lift coefficient, the force that is perpendicular to the relative velocity
- @param maxSpeed the maximum relative speed. Speed cap is necessary for stability. Typically
- 10m/s or less.
  @param wake should this wake the body*/
     pub fn b3Shape_ApplyWind(
         shapeId: b3ShapeId,
         wind: b3Vec3,
         drag: f32,
         lift: f32,
-        maxSpeed: f32,
+        wake: bool,
+    );
+}
+unsafe extern "C" {
+    /** Apply a buoyancy force to the body for this shape using the density of water. This function returns early if the
+ world has not been stepped or it has been stepped with a zero time step. The drag is clamped internally for
+ stability.
+ @param shapeId the shape id
+ @param waterNormal the unit normal of the water surface, pointing up out of the water.
+ @param waterPosition a world position on the water surface.
+ @param density the density of water, you can tweak this to make the shape porous.
+ @param waterVelocity the water velocity used to simulate a current.
+ @param linearDrag linear drag force coefficient, in units of 1/s.
+ @param angularDrag angular drag torque coefficient, in units of 1/s.
+ @param wake should this wake the body*/
+    pub fn b3Shape_ApplyBuoyancy(
+        shapeId: b3ShapeId,
+        waterNormal: b3Vec3,
+        waterPosition: b3Pos,
+        density: f32,
+        waterVelocity: b3Vec3,
+        linearDrag: f32,
+        angularDrag: f32,
         wake: bool,
     );
 }
@@ -6035,6 +6371,37 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Get the maximum spring torque, usually in newton-meters
     pub fn b3ParallelJoint_GetMaxTorque(jointId: b3JointId) -> f32;
+}
+unsafe extern "C" {
+    /** Create a motion lock joint.
+ @see b3MotionLockJointDef for details*/
+    pub fn b3CreateMotionLockJoint(
+        worldId: b3WorldId,
+        def: *const b3MotionLockJointDef,
+    ) -> b3JointId;
+}
+unsafe extern "C" {
+    /// Enable/disable a linear lock.
+    pub fn b3MotionLockJoint_EnableLinearLock(
+        jointId: b3JointId,
+        axis: ::std::os::raw::c_int,
+        flag: bool,
+    );
+}
+unsafe extern "C" {
+    /// Is a linear lock enabled?
+    pub fn b3MotionLockJoint_IsLinearLockEnabled(
+        jointId: b3JointId,
+        axis: ::std::os::raw::c_int,
+    ) -> bool;
+}
+unsafe extern "C" {
+    /// Enable/disable the angular lock.
+    pub fn b3MotionLockJoint_EnableAngularLock(jointId: b3JointId, flag: bool);
+}
+unsafe extern "C" {
+    /// Is the angular lock enabled?
+    pub fn b3MotionLockJoint_IsAngularLockEnabled(jointId: b3JointId) -> bool;
 }
 unsafe extern "C" {
     /** Create a distance joint
@@ -6240,6 +6607,10 @@ unsafe extern "C" {
     pub fn b3MotorJoint_GetMaxSpringTorque(jointId: b3JointId) -> f32;
 }
 unsafe extern "C" {
+    /// Reset accumulated linear and angular warm-start impulses on a motor joint to zero.
+    pub fn b3MotorJoint_ResetImpulse(jointId: b3JointId);
+}
+unsafe extern "C" {
     /** Create a mover joint.
  @see b3MoverJointDef for details*/
     pub fn b3CreateMoverJoint(
@@ -6314,9 +6685,11 @@ unsafe extern "C" {
     pub fn b3PogoJoint_GetMaxCompressionForce(jointId: b3JointId) -> f32;
 }
 unsafe extern "C" {
+    /// Set the unit ground normal.
     pub fn b3PogoJoint_SetNormal(jointId: b3JointId, normal: b3Vec3);
 }
 unsafe extern "C" {
+    /// Get the unit ground normal.
     pub fn b3PogoJoint_GetNormal(jointId: b3JointId) -> b3Vec3;
 }
 unsafe extern "C" {
@@ -6471,6 +6844,14 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Get the revolute joint spring damping ratio, non-dimensional
     pub fn b3RevoluteJoint_GetSpringDampingRatio(jointId: b3JointId) -> f32;
+}
+unsafe extern "C" {
+    /// Set the maximum spring torque. Usually in newton-meters.
+    pub fn b3RevoluteJoint_SetMaxSpringTorque(jointId: b3JointId, torque: f32);
+}
+unsafe extern "C" {
+    /// Get the maximum spring torque. Usually in newton-meters.
+    pub fn b3RevoluteJoint_GetMaxSpringTorque(jointId: b3JointId) -> f32;
 }
 unsafe extern "C" {
     /// Set the revolute joint target angle in radians
@@ -6637,9 +7018,7 @@ unsafe extern "C" {
     pub fn b3SphericalJoint_IsMotorEnabled(jointId: b3JointId) -> bool;
 }
 unsafe extern "C" {
-    /** Set the spherical joint motor velocity in radians per second. This is the relative angular
- velocity between the two bodies in world space.
- motorVelocity = angularVelocityB - angularVelocityA*/
+    /// Set the spherical joint motor velocity in radians per second.
     pub fn b3SphericalJoint_SetMotorVelocity(jointId: b3JointId, motorVelocity: b3Vec3);
 }
 unsafe extern "C" {
@@ -6657,6 +7036,69 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Get the spherical joint maximum motor torque, usually in newton-meters
     pub fn b3SphericalJoint_GetMaxMotorTorque(jointId: b3JointId) -> f32;
+}
+unsafe extern "C" {
+    /// Create a tire joint.
+    pub fn b3CreateTireJoint(
+        worldId: b3WorldId,
+        def: *const b3TireJointDef,
+    ) -> b3JointId;
+}
+unsafe extern "C" {
+    /// Update the tire contact point. Usually from a ray or shape cast.
+    pub fn b3TireJoint_SetContact(
+        jointId: b3JointId,
+        localPointA: b3Vec3,
+        normal: b3Vec3,
+    );
+}
+unsafe extern "C" {
+    /// Get the tire contact normal.
+    pub fn b3TireJoint_GetNormal(jointId: b3JointId) -> b3Vec3;
+}
+unsafe extern "C" {
+    /// Set the current brake force. Used to apply brakes.
+    pub fn b3TireJoint_SetBrakeForce(jointId: b3JointId, force: f32);
+}
+unsafe extern "C" {
+    /// Get the current brake force.
+    pub fn b3TireJoint_GetBrakeForce(jointId: b3JointId) -> f32;
+}
+unsafe extern "C" {
+    /// Get the current suspension length.
+    pub fn b3TireJoint_GetSuspensionLength(jointId: b3JointId) -> f32;
+}
+unsafe extern "C" {
+    /// Get the suspension normal force.
+    pub fn b3TireJoint_GetNormalForce(jointId: b3JointId) -> f32;
+}
+unsafe extern "C" {
+    /// Get the friction lateral (side-ways) force.
+    pub fn b3TireJoint_GetLateralForce(jointId: b3JointId) -> f32;
+}
+unsafe extern "C" {
+    /// Get the rolling (grip) force.
+    pub fn b3TireJoint_GetRollingForce(jointId: b3JointId) -> f32;
+}
+unsafe extern "C" {
+    /// Is the tire friction at the limit?
+    pub fn b3TireJoint_IsSaturated(jointId: b3JointId) -> bool;
+}
+unsafe extern "C" {
+    /// Get the suspension impulse.
+    pub fn b3TireJoint_GetSuspensionImpulse(jointId: b3JointId) -> f32;
+}
+unsafe extern "C" {
+    /// Get the stop impulse (bottom out).
+    pub fn b3TireJoint_GetStopImpulse(jointId: b3JointId) -> f32;
+}
+unsafe extern "C" {
+    /// Get the lateral friction impulse.
+    pub fn b3TireJoint_GetLateralImpulse(jointId: b3JointId) -> f32;
+}
+unsafe extern "C" {
+    /// Get the forward friction impulse.
+    pub fn b3TireJoint_GetRollingImpulse(jointId: b3JointId) -> f32;
 }
 unsafe extern "C" {
     /** Create a weld joint

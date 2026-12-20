@@ -7,8 +7,8 @@ use boxddd_sys::ffi;
 const _: () = {
     assert!(size_of::<ffi::b3SurfaceMaterial>() == 40);
     assert!(offset_of!(ffi::b3SurfaceMaterial, padding) == 36);
-    assert!(size_of::<ffi::b3HullData>() == 144);
-    assert!(size_of::<ffi::b3BoxHull>() == 648);
+    assert!(size_of::<ffi::b3HullData>() == 152);
+    assert!(size_of::<ffi::b3BoxHull>() == 696);
     assert!(offset_of!(ffi::b3BoxHull, vx) == 456);
     assert!(offset_of!(ffi::b3BoxHull, nz) == 616);
     assert!(size_of::<ffi::b3ShapeDef>() == 104);
@@ -58,7 +58,6 @@ fn representative_public_api_symbols_are_bound() {
         ffi::b3Vec3,
         ffi::b3Vec3,
         ffi::b3Vec3,
-        i32,
         *const ffi::b3HullData,
         *mut ffi::b3SATCache,
         bool,
@@ -123,29 +122,32 @@ fn representative_layouts_match_the_pinned_headers() {
     assert_eq!(align_of::<ffi::b3SurfaceMaterial>(), 8);
     assert_eq!(offset_of!(ffi::b3SurfaceMaterial, padding), 36);
 
-    assert_eq!(size_of::<ffi::b3HullData>(), 144);
+    assert_eq!(size_of::<ffi::b3HullData>(), 152);
     assert_eq!(align_of::<ffi::b3HullData>(), 8);
     assert_eq!(offset_of!(ffi::b3HullData, planeOffset), 124);
     assert_eq!(offset_of!(ffi::b3HullData, faceOffset), 128);
     assert_eq!(offset_of!(ffi::b3HullData, soaVertexOffset), 132);
     assert_eq!(offset_of!(ffi::b3HullData, soaNormalOffset), 136);
-    assert_eq!(offset_of!(ffi::b3HullData, padding), 140);
+    assert_eq!(offset_of!(ffi::b3HullData, edgeCosineOffset), 140);
+    assert_eq!(offset_of!(ffi::b3HullData, byteCount), 144);
+    assert_eq!(offset_of!(ffi::b3HullData, padding), 148);
 
-    assert_eq!(size_of::<ffi::b3BoxHull>(), 648);
+    assert_eq!(size_of::<ffi::b3BoxHull>(), 696);
     assert_eq!(align_of::<ffi::b3BoxHull>(), 8);
     assert_eq!(offset_of!(ffi::b3BoxHull, base), 0);
-    assert_eq!(offset_of!(ffi::b3BoxHull, boxVertices), 144);
-    assert_eq!(offset_of!(ffi::b3BoxHull, boxPoints), 152);
-    assert_eq!(offset_of!(ffi::b3BoxHull, boxEdges), 248);
-    assert_eq!(offset_of!(ffi::b3BoxHull, boxPlanes), 344);
-    assert_eq!(offset_of!(ffi::b3BoxHull, boxFaces), 440);
-    assert_eq!(offset_of!(ffi::b3BoxHull, padding), 446);
+    assert_eq!(offset_of!(ffi::b3BoxHull, boxVertices), 152);
+    assert_eq!(offset_of!(ffi::b3BoxHull, boxPoints), 160);
+    assert_eq!(offset_of!(ffi::b3BoxHull, boxEdges), 256);
+    assert_eq!(offset_of!(ffi::b3BoxHull, boxPlanes), 352);
+    assert_eq!(offset_of!(ffi::b3BoxHull, boxFaces), 448);
+    assert_eq!(offset_of!(ffi::b3BoxHull, padding), 454);
     assert_eq!(offset_of!(ffi::b3BoxHull, vx), 456);
     assert_eq!(offset_of!(ffi::b3BoxHull, vy), 488);
     assert_eq!(offset_of!(ffi::b3BoxHull, vz), 520);
     assert_eq!(offset_of!(ffi::b3BoxHull, nx), 552);
     assert_eq!(offset_of!(ffi::b3BoxHull, ny), 584);
     assert_eq!(offset_of!(ffi::b3BoxHull, nz), 616);
+    assert_eq!(offset_of!(ffi::b3BoxHull, edgeCosines), 648);
 
     #[cfg(target_pointer_width = "64")]
     {
@@ -244,5 +246,5 @@ fn changed_defaults_and_by_value_returns_match_the_pinned_runtime() {
         offset_of!(ffi::b3BoxHull, nx)
     );
     assert_eq!(hull.base.padding, 0);
-    assert_eq!(hull.padding, [0; 10]);
+    assert_eq!(hull.padding, [0; 2]);
 }

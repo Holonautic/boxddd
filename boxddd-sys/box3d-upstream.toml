@@ -2,7 +2,7 @@ schema_version = 1
 
 [upstream]
 repository = "https://github.com/Holonautic/box3d.git"
-commit = "34cbcf26929bb06cdc886b8f8fa5d8e3877696f1"
+commit = "0a55524244187bf38378a60fc09ae5ef3c90a226"
 
 [vendor]
 root = "boxddd-sys/third-party/box3d"
@@ -65,6 +65,7 @@ paths = [
     "src/math_internal.h",
     "src/mesh.c",
     "src/mesh_contact.c",
+    "src/motion_lock_joint.c",
     "src/motor_joint.c",
     "src/mover.c",
     "src/mover_joint.c",
@@ -108,6 +109,7 @@ paths = [
     "src/table.c",
     "src/table.h",
     "src/timer.c",
+    "src/tire_joint.c",
     "src/triangle_manifold.c",
     "src/types.c",
     "src/verstable.h",
@@ -118,20 +120,6 @@ paths = [
     "src/world_snapshot.c",
     "src/world_snapshot.h",
 ]
-
-[[patches]]
-path = "boxddd-sys/patches/0001-emscripten-single-thread-timer.patch"
-sha256 = "9445a7ecac284aa9477659f2cfb91515208cad46d10707cec53a5b8044a7ff79"
-target = "src/timer.c"
-rationale = "Use Emscripten timing and synchronous thread semantics when the provider explicitly selects BOX3D_WASM_SINGLE_THREADED."
-
-# 0002 is now a commit on Holonautic/box3d (starworn branch), with the
-# seam contacts patch after it; this entry records where it came from.
-[[patches]]
-path = "boxddd-sys/patches/0002-ccd-null-pre-solve-guard.patch"
-sha256 = "3fa9333b58ee555c7253b7591af1b7bcb02b0f270c1a10d1290098fe79bae169"
-target = "src/solver.c"
-rationale = "Match the discrete contact path by treating an absent pre-solve callback as allow-all during continuous collision detection, including replay-owned worlds."
 
 [provider]
 module = "box3d-sys-v2"
@@ -174,11 +162,11 @@ inventory = "docs/upstream-parity/box3d-sample-inventory.json"
 inventory = "docs/upstream-parity/box3d-capability-inventory.json"
 
 [fingerprints]
-vendor = "9d20ff91dc0c64be3d2762be15e84cd267600a86d704ace2e5fd5cd09690e175"
-headers = "f2c40bdbb5506997043e07d0e1e8e77c9d2f57398491e6de27561d4bbb054e5d"
-patches = "93b0ce8f20fa749f8618e5a91a26c1a891303e6a1acae26160cc3f69a9ac0433"
-bindings_default = "ba7f38b21e87aa58eb039e9458d6815c8128e107b914bd2aec11da4d6f5a105d"
-bindings_double = "cde26e95b6dfdcce2b8547f3d46f2ddc5f606167bdc5ea104a830afbf1dfea30"
+vendor = "7e729b3679ff30ad2c754741c0ecb439ef103e8fbabf31d593ebaff75ab3932e"
+headers = "5cfe86f2cec622a9293093b99ed59ff0baef05d2a7d3c5fa808526f4489bd829"
+patches = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+bindings_default = "e3cde0ff8de2f9bd7137a24da26a33519d0c815495251088e686b5f652784de8"
+bindings_double = "38b6a533e963c152675579b0884938656492c8746e89c98e69ad2f2347401524"
 samples = "dce341110adeba31aa7ef2bdd0c8a59be30a12e679185cd8f99142f12f9d2c6a"
 capabilities = "14ff04b5e4119ffda6986cf7046fc4e633b2a3b5cde10330686c4723f80ea4a4"
-rust_contract = "d7c4bceb1a46dc87fcddd9645dc514e334aead75061473606e963c19de351806"
+rust_contract = "ae6fe8ee6c1c9da96cbcf4ba2c3486db551e29b3d021a339fc9084536afa4d9c"

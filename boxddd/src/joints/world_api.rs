@@ -55,6 +55,16 @@ impl World {
         self.create_joint(def)
     }
 
+    /// Tries to create a motion lock joint.
+    pub fn create_motion_lock_joint(&mut self, def: MotionLockJointDef) -> Result<JointId> {
+        self.create_joint(def)
+    }
+
+    /// Tries to create a tire joint.
+    pub fn create_tire_joint(&mut self, def: TireJointDef) -> Result<JointId> {
+        self.create_joint(def)
+    }
+
     fn create_joint(&mut self, def: impl JointDefinition) -> Result<JointId> {
         callback_state::check_not_in_callback()?;
         self.check_owner_healthy()?;

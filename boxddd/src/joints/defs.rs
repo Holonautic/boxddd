@@ -24,6 +24,10 @@ pub enum JointType {
     Weld,
     /// Provides suspension, spin, and steering controls.
     Wheel,
+    /// Locks selected linear and angular degrees of freedom between two bodies.
+    MotionLock,
+    /// Simulates a tire suspension and ground-contact friction patch.
+    Tire,
 }
 
 impl JointType {
@@ -38,6 +42,8 @@ impl JointType {
             ffi::b3JointType_b3_sphericalJoint => Some(Self::Spherical),
             ffi::b3JointType_b3_weldJoint => Some(Self::Weld),
             ffi::b3JointType_b3_wheelJoint => Some(Self::Wheel),
+            ffi::b3JointType_b3_motionLockJoint => Some(Self::MotionLock),
+            ffi::b3JointType_b3_tireJoint => Some(Self::Tire),
             _ => None,
         }
     }
@@ -625,6 +631,7 @@ pub struct RevoluteJointDef {
     enable_spring: bool,
     hertz: f32,
     damping_ratio: f32,
+    max_spring_torque: f32,
     enable_limit: bool,
     lower_angle: f32,
     upper_angle: f32,
@@ -642,6 +649,7 @@ impl RevoluteJointDef {
             enable_spring: false,
             hertz: 0.0,
             damping_ratio: 0.0,
+            max_spring_torque: f32::MAX,
             enable_limit: false,
             lower_angle: 0.0,
             upper_angle: 0.0,
@@ -657,6 +665,12 @@ impl RevoluteJointDef {
         self.enable_spring = enabled;
         self.hertz = hertz;
         self.damping_ratio = damping_ratio;
+        self
+    }
+
+    /// Sets the maximum spring torque, typically in newton-meters.
+    pub fn max_spring_torque(mut self, max_spring_torque: f32) -> Self {
+        self.max_spring_torque = max_spring_torque;
         self
     }
 
@@ -696,6 +710,7 @@ impl RevoluteJointDef {
         )?;
         validation::nonnegative("revolute_joint.hertz", self.hertz)?;
         validation::nonnegative("revolute_joint.damping_ratio", self.damping_ratio)?;
+        validation::nonnegative("revolute_joint.max_spring_torque", self.max_spring_torque)?;
         validation::ordered(
             "revolute_joint.angle_range",
             self.lower_angle,
@@ -724,6 +739,7 @@ impl RevoluteJointDef {
         raw.enableSpring = self.enable_spring;
         raw.hertz = self.hertz;
         raw.dampingRatio = self.damping_ratio;
+        raw.maxSpringTorque = self.max_spring_torque;
         raw.enableLimit = self.enable_limit;
         raw.lowerAngle = self.lower_angle;
         raw.upperAngle = self.upper_angle;
@@ -1262,5 +1278,282 @@ impl JointDefinition for WheelJointDef {
     fn create_native(&self, world: ffi::b3WorldId) -> ffi::b3JointId {
         let raw = self.lower();
         unsafe { ffi::b3CreateWheelJoint(world, &raw) }
+    }
+}
+
+#[derive(Copy, Clone, Debug)]
+/// Definition for a motion lock joint.
+pub struct MotionLockJointDef {
+    common: JointCommon,
+    lock_linear_x: bool,
+    lock_linear_y: bool,
+    lock_linear_z: bool,
+    lock_angular_xy: bool,
+}
+
+impl MotionLockJointDef {
+    /// Creates a definition for two bodies.
+    pub const fn new(body_a: BodyId, body_b: BodyId) -> Self {
+        Self {
+            common: JointCommon::new(body_a, body_b),
+            lock_linear_x: false,
+            lock_linear_y: false,
+            lock_linear_z: false,
+            lock_angular_xy: false,
+        }
+    }
+
+    /// Locks or unlocks relative translation along the frame A X, Y, and Z axes.
+    pub fn linear_locks(mut self, x: bool, y: bool, z: bool) -> Self {
+        self.lock_linear_x = x;
+        self.lock_linear_y = y;
+        self.lock_linear_z = z;
+        self
+    }
+
+    /// Locks or unlocks angular rotation around the frame A X and Y axes.
+    pub fn lock_angular_xy(mut self, lock: bool) -> Self {
+        self.lock_angular_xy = lock;
+        self
+    }
+
+    pub(super) fn validate(&self) -> Result<()> {
+        self.common.validate()
+    }
+
+    pub(super) fn lower(&self) -> ffi::b3MotionLockJointDef {
+        let mut raw = unsafe { ffi::b3DefaultMotionLockJointDef() };
+        self.common.lower(&mut raw.base);
+        raw.lockLinearX = self.lock_linear_x;
+        raw.lockLinearY = self.lock_linear_y;
+        raw.lockLinearZ = self.lock_linear_z;
+        raw.lockAngularXY = self.lock_angular_xy;
+        raw
+    }
+}
+
+impl_joint_common_api!(MotionLockJointDef);
+
+impl JointDefinition for MotionLockJointDef {
+    fn validate_definition(&self) -> Result<()> {
+        self.validate()
+    }
+
+    fn body_ids(&self) -> (BodyId, BodyId) {
+        self.bodies()
+    }
+
+    fn joint_type(&self) -> JointType {
+        JointType::MotionLock
+    }
+
+    fn create_native(&self, world: ffi::b3WorldId) -> ffi::b3JointId {
+        let raw = self.lower();
+        unsafe { ffi::b3CreateMotionLockJoint(world, &raw) }
+    }
+}
+
+#[derive(Copy, Clone, Debug)]
+/// Definition for a tire joint.
+pub struct TireJointDef {
+    common: JointCommon,
+    normal: Vec3,
+    radius: f32,
+    half_width: f32,
+    max_suspension_length: f32,
+    rest_length: f32,
+    suspension_hertz: f32,
+    suspension_damping_ratio: f32,
+    bump_damping_ratio: f32,
+    max_suspension_force: f32,
+    bump_stop_hertz: f32,
+    bump_stop_damping_ratio: f32,
+    lateral_friction: f32,
+    rolling_friction: f32,
+    rolling_resistance: f32,
+    brake_force: f32,
+    tire_force_height: f32,
+    suspension_impulse: f32,
+    stop_impulse: f32,
+    lateral_impulse: f32,
+    rolling_impulse: f32,
+}
+
+impl TireJointDef {
+    /// Creates a definition for two bodies using Box3D's default tire parameters.
+    pub const fn new(body_a: BodyId, body_b: BodyId) -> Self {
+        Self {
+            common: JointCommon::new(body_a, body_b),
+            normal: Vec3::new(0.0, 1.0, 0.0),
+            radius: 0.5,
+            half_width: 0.0,
+            max_suspension_length: 0.1,
+            rest_length: 0.1,
+            suspension_hertz: 2.0,
+            suspension_damping_ratio: 0.5,
+            bump_damping_ratio: 0.5,
+            max_suspension_force: f32::MAX,
+            bump_stop_hertz: 0.0,
+            bump_stop_damping_ratio: 1.0,
+            lateral_friction: 0.8,
+            rolling_friction: 0.8,
+            rolling_resistance: 0.02,
+            brake_force: 0.0,
+            tire_force_height: 0.0,
+            suspension_impulse: 0.0,
+            stop_impulse: 0.0,
+            lateral_impulse: 0.0,
+            rolling_impulse: 0.0,
+        }
+    }
+
+    /// Sets the contact normal.
+    pub fn normal(mut self, normal: impl Into<Vec3>) -> Self {
+        self.normal = normal.into();
+        self
+    }
+
+    /// Sets the tire radius and half width.
+    pub fn wheel_size(mut self, radius: f32, half_width: f32) -> Self {
+        self.radius = radius;
+        self.half_width = half_width;
+        self
+    }
+
+    /// Sets suspension travel and rest length.
+    pub fn suspension_length(mut self, max_length: f32, rest_length: f32) -> Self {
+        self.max_suspension_length = max_length;
+        self.rest_length = rest_length;
+        self
+    }
+
+    /// Sets suspension stiffness (Hz), extension damping, compression damping, and max force.
+    pub fn suspension_tuning(
+        mut self,
+        hertz: f32,
+        damping_ratio: f32,
+        bump_damping_ratio: f32,
+        max_force: f32,
+    ) -> Self {
+        self.suspension_hertz = hertz;
+        self.suspension_damping_ratio = damping_ratio;
+        self.bump_damping_ratio = bump_damping_ratio;
+        self.max_suspension_force = max_force;
+        self
+    }
+
+    /// Sets bottom-out bump stop stiffness (Hz) and damping ratio.
+    pub fn bump_stop(mut self, hertz: f32, damping_ratio: f32) -> Self {
+        self.bump_stop_hertz = hertz;
+        self.bump_stop_damping_ratio = damping_ratio;
+        self
+    }
+
+    /// Sets lateral friction, rolling friction, and rolling resistance.
+    pub fn friction(
+        mut self,
+        lateral: f32,
+        rolling: f32,
+        rolling_resistance: f32,
+    ) -> Self {
+        self.lateral_friction = lateral;
+        self.rolling_friction = rolling;
+        self.rolling_resistance = rolling_resistance;
+        self
+    }
+
+    /// Sets the brake force.
+    pub fn brake_force(mut self, force: f32) -> Self {
+        self.brake_force = force;
+        self
+    }
+
+    /// Sets the vertical tire force application offset.
+    pub fn tire_force_height(mut self, height: f32) -> Self {
+        self.tire_force_height = height;
+        self
+    }
+
+    pub(super) fn validate(&self) -> Result<()> {
+        self.common.validate()?;
+        validation::vec3("tire_joint.normal", self.normal)?;
+        validation::positive("tire_joint.radius", self.radius)?;
+        validation::nonnegative("tire_joint.half_width", self.half_width)?;
+        validation::nonnegative(
+            "tire_joint.max_suspension_length",
+            self.max_suspension_length,
+        )?;
+        validation::nonnegative("tire_joint.rest_length", self.rest_length)?;
+        validation::nonnegative("tire_joint.suspension_hertz", self.suspension_hertz)?;
+        validation::nonnegative(
+            "tire_joint.suspension_damping_ratio",
+            self.suspension_damping_ratio,
+        )?;
+        validation::nonnegative("tire_joint.bump_damping_ratio", self.bump_damping_ratio)?;
+        validation::nonnegative(
+            "tire_joint.max_suspension_force",
+            self.max_suspension_force,
+        )?;
+        validation::nonnegative("tire_joint.bump_stop_hertz", self.bump_stop_hertz)?;
+        validation::nonnegative(
+            "tire_joint.bump_stop_damping_ratio",
+            self.bump_stop_damping_ratio,
+        )?;
+        validation::nonnegative("tire_joint.lateral_friction", self.lateral_friction)?;
+        validation::nonnegative("tire_joint.rolling_friction", self.rolling_friction)?;
+        validation::nonnegative("tire_joint.rolling_resistance", self.rolling_resistance)?;
+        validation::nonnegative("tire_joint.brake_force", self.brake_force)?;
+        validation::finite("tire_joint.tire_force_height", self.tire_force_height)?;
+        validation::finite("tire_joint.suspension_impulse", self.suspension_impulse)?;
+        validation::finite("tire_joint.stop_impulse", self.stop_impulse)?;
+        validation::finite("tire_joint.lateral_impulse", self.lateral_impulse)?;
+        validation::finite("tire_joint.rolling_impulse", self.rolling_impulse)
+    }
+
+    pub(super) fn lower(&self) -> ffi::b3TireJointDef {
+        let mut raw = unsafe { ffi::b3DefaultTireJointDef() };
+        self.common.lower(&mut raw.base);
+        raw.normal = self.normal.into_raw();
+        raw.radius = self.radius;
+        raw.halfWidth = self.half_width;
+        raw.maxSuspensionLength = self.max_suspension_length;
+        raw.restLength = self.rest_length;
+        raw.suspensionHertz = self.suspension_hertz;
+        raw.suspensionDampingRatio = self.suspension_damping_ratio;
+        raw.bumpDampingRatio = self.bump_damping_ratio;
+        raw.maxSuspensionForce = self.max_suspension_force;
+        raw.bumpStopHertz = self.bump_stop_hertz;
+        raw.bumpStopDampingRatio = self.bump_stop_damping_ratio;
+        raw.lateralFriction = self.lateral_friction;
+        raw.rollingFriction = self.rolling_friction;
+        raw.rollingResistance = self.rolling_resistance;
+        raw.brakeForce = self.brake_force;
+        raw.tireForceHeight = self.tire_force_height;
+        raw.suspensionImpulse = self.suspension_impulse;
+        raw.stopImpulse = self.stop_impulse;
+        raw.lateralImpulse = self.lateral_impulse;
+        raw.rollingImpulse = self.rolling_impulse;
+        raw
+    }
+}
+
+impl_joint_common_api!(TireJointDef);
+
+impl JointDefinition for TireJointDef {
+    fn validate_definition(&self) -> Result<()> {
+        self.validate()
+    }
+
+    fn body_ids(&self) -> (BodyId, BodyId) {
+        self.bodies()
+    }
+
+    fn joint_type(&self) -> JointType {
+        JointType::Tire
+    }
+
+    fn create_native(&self, world: ffi::b3WorldId) -> ffi::b3JointId {
+        let raw = self.lower();
+        unsafe { ffi::b3CreateTireJoint(world, &raw) }
     }
 }

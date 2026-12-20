@@ -1,7 +1,7 @@
 use crate::core::callback_state::{CallbackFailure, CallbackInvocationSlot, SharedCallbackState};
 use crate::error::Error;
 use boxddd_sys::ffi;
-use std::os::raw::{c_char, c_void};
+use std::os::raw::c_void;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
@@ -213,7 +213,7 @@ pub(crate) unsafe extern "C" fn enqueue_task(
     task: ffi::b3TaskCallback,
     task_context: *mut c_void,
     user_context: *mut c_void,
-    task_name: *const c_char,
+    task_type: ffi::b3TaskType,
 ) -> *mut c_void {
     let Some(context) = (unsafe { task_context_from_raw_checked(user_context) }) else {
         return std::ptr::null_mut();
@@ -235,7 +235,7 @@ pub(crate) unsafe extern "C" fn enqueue_task(
 
         let scheduler_for_task = Arc::clone(&context.scheduler);
         let failures_for_task = failures.clone();
-        let _ = task_name;
+        let _ = task_type;
         match pool::spawn(move || scheduler_for_task.run_task(&failures_for_task, invocation)) {
             Ok(join) => Box::into_raw(Box::new(TaskHandle {
                 join: Some(join),
@@ -256,7 +256,7 @@ pub(crate) unsafe extern "C" fn enqueue_task(
     task: ffi::b3TaskCallback,
     task_context: *mut c_void,
     user_context: *mut c_void,
-    _task_name: *const c_char,
+    _task_type: ffi::b3TaskType,
 ) -> *mut c_void {
     let Some(context) = (unsafe { task_context_from_raw_checked(user_context) }) else {
         return std::ptr::null_mut();
@@ -443,7 +443,7 @@ mod tests {
                 None,
                 std::ptr::null_mut(),
                 context.raw_context(),
-                std::ptr::null(),
+                ffi::b3TaskType_b3_taskPairs,
             )
         };
 

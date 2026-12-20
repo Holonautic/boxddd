@@ -129,8 +129,9 @@ pub use events::{
     SensorBeginTouchEvent, SensorEndIter, SensorEndTouch, SensorEndTouchEvent, SensorEvents,
 };
 pub use joints::{
-    DistanceJointDef, FilterJointDef, JointTuning, JointType, MotorJointDef, ParallelJointDef,
-    PrismaticJointDef, RevoluteJointDef, SphericalJointDef, WeldJointDef, WheelJointDef,
+    DistanceJointDef, FilterJointDef, JointTuning, JointType, MotionLockJointDef, MotorJointDef,
+    ParallelJointDef, PrismaticJointDef, RevoluteJointDef, SphericalJointDef, TireJointDef,
+    WeldJointDef, WheelJointDef,
 };
 pub use query::{
     BodyCastHit, BodyClosestPoint, MoverPlane, QueryFilter, QueryHit, RayHit, ShapeRayHit,
@@ -149,14 +150,15 @@ pub use shapes::{
 };
 pub use types::{
     Aabb, BodyId, Capacity, ContactData, ContactId, CosSin, Counters, Filter, JointId, Manifold,
-    ManifoldPoint, MassData, Matrix3, MotionLocks, Plane, Pos, Profile, Quat,
+    ManifoldPoint, MassData, Matrix3, Plane, Pos, Profile, Quat,
     SegmentDistanceResult, ShapeId, Transform, Vec2, Vec3, Version, WorldTransform,
     closest_point_on_segment, compute_cos_sin, deterministic_atan2, is_valid_float, line_distance,
     segment_distance, steiner_inertia,
 };
 pub use world::{
     ExplosionDef, ExplosionDefBuilder, StepOutcome, World, WorldDef, WorldDefBuilder,
-    allocated_byte_count, is_double_precision, version,
+    allocated_byte_count, collision_tolerances, is_double_precision, set_collision_tolerances,
+    version,
 };
 
 #[doc(hidden)]

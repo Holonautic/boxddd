@@ -560,19 +560,17 @@ impl World {
         Ok(())
     }
 
-    /// Tries to set body translation and rotation locks.
-    pub fn set_body_motion_locks(&mut self, body_id: BodyId, locks: MotionLocks) -> Result<()> {
+    /// Tries to fix or unfix the rotation of a body.
+    pub fn set_body_fixed_rotation(&mut self, body_id: BodyId, flag: bool) -> Result<()> {
         let _call = self.enter_body_call(body_id)?;
-        unsafe { ffi::b3Body_SetMotionLocks(body_id.into_raw(), locks.into_raw()) };
+        unsafe { ffi::b3Body_SetFixedRotation(body_id.into_raw(), flag) };
         Ok(())
     }
 
-    /// Tries to return body translation and rotation locks.
-    pub fn body_motion_locks(&self, body_id: BodyId) -> Result<MotionLocks> {
+    /// Returns whether the body has fixed rotation.
+    pub fn is_body_fixed_rotation(&self, body_id: BodyId) -> Result<bool> {
         let _call = self.enter_body_call(body_id)?;
-        Ok(MotionLocks::from_raw(unsafe {
-            ffi::b3Body_GetMotionLocks(body_id.into_raw())
-        }))
+        Ok(unsafe { ffi::b3Body_IsFixedRotation(body_id.into_raw()) })
     }
 
     /// Tries to set whether the body uses bullet-style continuous collision.

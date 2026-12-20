@@ -1308,6 +1308,28 @@ impl MeshData {
                 mesh.triangleCount as usize,
             );
             edit(vertices, triangles, flags);
+            if flags.iter().any(|&f| f & 0x80 != 0) {
+                let flat_mask: Vec<u8> = flags
+                    .iter()
+                    .map(|&f| {
+                        if f & 0x80 == 0 {
+                            return 0;
+                        }
+                        let mut m = 0u8;
+                        if f & 0x11 == 0x11 {
+                            m |= 1;
+                        }
+                        if f & 0x22 == 0x22 {
+                            m |= 2;
+                        }
+                        if f & 0x44 == 0x44 {
+                            m |= 4;
+                        }
+                        m
+                    })
+                    .collect();
+                ffi::b3Mesh_SetFlatSeamEdges(raw, flat_mask.as_ptr());
+            }
         }
     }
     #[inline]

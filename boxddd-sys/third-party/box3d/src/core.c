@@ -43,13 +43,51 @@ static float b3_lengthUnitsPerMeter = 1.0f;
 
 void b3SetLengthUnitsPerMeter( float lengthUnits )
 {
-	B3_ASSERT( b3IsValidFloat( lengthUnits ) && lengthUnits > 0.0f );
+	B3_CHECK_INPUT( b3IsValidFloat( lengthUnits ) && lengthUnits > 0.0f );
 	b3_lengthUnitsPerMeter = lengthUnits;
 }
 
 float b3GetLengthUnitsPerMeter( void )
 {
 	return b3_lengthUnitsPerMeter;
+}
+
+static float b3_linearSlop = 0.005f;
+static float b3_speculativeDistance = 0.02f;
+static float b3_meshRestOffset = 0.005f;
+
+void b3SetCollisionTolerances( float linearSlop, float speculativeDistance, float meshRestOffset )
+{
+	B3_ASSERT( b3IsValidFloat( linearSlop ) && linearSlop > 0.0f );
+	B3_ASSERT( b3IsValidFloat( speculativeDistance ) && speculativeDistance > 0.0f );
+	B3_ASSERT( b3IsValidFloat( meshRestOffset ) && meshRestOffset >= linearSlop && meshRestOffset < speculativeDistance );
+	if ( !b3IsValidFloat( linearSlop ) || linearSlop <= 0.0f ||
+		 !b3IsValidFloat( speculativeDistance ) ||
+		 !b3IsValidFloat( meshRestOffset ) ||
+		 meshRestOffset < linearSlop ||
+		 meshRestOffset >= speculativeDistance )
+	{
+		return;
+	}
+
+	b3_linearSlop = linearSlop;
+	b3_speculativeDistance = speculativeDistance;
+	b3_meshRestOffset = meshRestOffset;
+}
+
+float b3GetLinearSlop( void )
+{
+	return b3_linearSlop;
+}
+
+float b3GetSpeculativeDistance( void )
+{
+	return b3_speculativeDistance;
+}
+
+float b3GetMeshRestOffset( void )
+{
+	return b3_meshRestOffset;
 }
 
 static int b3DefaultAssertFcn( const char* condition, const char* fileName, int lineNumber )
@@ -231,7 +269,10 @@ int64_t b3GetByteCount( void )
 void* b3AllocZero( size_t size )
 {
 	void* mem = b3Alloc( size );
-	memset( mem, 0, size );
+	if ( mem != NULL )
+	{
+		memset( mem, 0, size );
+	}
 	return mem;
 }
 

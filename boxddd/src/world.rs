@@ -6,7 +6,7 @@ use crate::core::{callback_state, debug_checks, ffi_vec, task_system, validation
 use crate::debug_draw::DebugShapeRegistry;
 #[cfg(all(target_arch = "wasm32", boxddd_wasm_provider))]
 use crate::debug_draw::take_provider_debug_error;
-use crate::error::{Error, Result};
+use crate::error::{Error, InvalidValueReason, Result};
 use crate::events::EventScratch;
 use crate::recording::RecordingActivity;
 use crate::shapes::{
@@ -16,7 +16,7 @@ use crate::shapes::{
 };
 use crate::types::{
     Aabb, BodyId, Capacity, ContactData, ContactId, Counters, Filter, JointId, MassData, Matrix3,
-    MotionLocks, Pos, Profile, Quat, ShapeId, Vec3, Version, WorldTransform,
+    Pos, Profile, Quat, ShapeId, Vec3, Version, WorldTransform,
 };
 use boxddd_sys::ffi;
 use std::cell::Cell;
@@ -629,6 +629,47 @@ pub fn allocated_byte_count() -> Result<i32> {
 #[inline]
 pub const fn is_double_precision() -> bool {
     cfg!(feature = "double-precision")
+}
+
+/// Sets Box3D's runtime collision tolerances in meters (scaled by length units per meter).
+///
+/// Defaults are `linear_slop = 0.005`, `speculative_distance = 0.02`, `mesh_rest_offset = 0.005`.
+/// Validates `linear_slop > 0`, `mesh_rest_offset >= linear_slop`, and
+/// `mesh_rest_offset < speculative_distance` (all finite).
+pub fn set_collision_tolerances(
+    linear_slop: f32,
+    speculative_distance: f32,
+    mesh_rest_offset: f32,
+) -> Result<()> {
+    callback_state::check_not_in_callback()?;
+    validation::positive("collision_tolerances.linear_slop", linear_slop)?;
+    validation::positive(
+        "collision_tolerances.speculative_distance",
+        speculative_distance,
+    )?;
+    validation::positive("collision_tolerances.mesh_rest_offset", mesh_rest_offset)?;
+    if mesh_rest_offset < linear_slop || mesh_rest_offset >= speculative_distance {
+        return Err(validation::invalid(
+            "collision_tolerances",
+            InvalidValueReason::InvalidCombination,
+        ));
+    }
+    unsafe {
+        ffi::b3SetCollisionTolerances(linear_slop, speculative_distance, mesh_rest_offset);
+    }
+    Ok(())
+}
+
+/// Returns the current Box3D runtime collision tolerances `(linear_slop, speculative_distance, mesh_rest_offset)` in meters.
+#[inline]
+pub fn collision_tolerances() -> (f32, f32, f32) {
+    unsafe {
+        (
+            ffi::b3GetLinearSlop(),
+            ffi::b3GetSpeculativeDistance(),
+            ffi::b3GetMeshRestOffset(),
+        )
+    }
 }
 
 #[cfg(test)]

@@ -265,7 +265,7 @@ fn missing_collision_pairs_return_owned_manifolds() {
             .is_empty()
     );
     assert!(
-        !collide_triangle_and_hull(triangle, &hull_a, 0, false)
+        !collide_triangle_and_hull(triangle, &hull_a, false)
             .unwrap()
             .points
             .is_empty()

@@ -367,7 +367,6 @@ impl World {
         wind: impl Into<Vec3>,
         drag: f32,
         lift: f32,
-        max_speed: f32,
         wake: bool,
     ) -> Result<()> {
         callback_state::check_not_in_callback()?;
@@ -375,7 +374,6 @@ impl World {
         validation::vec3("shape.wind", wind)?;
         validation::nonnegative("shape.wind_drag", drag)?;
         validation::nonnegative("shape.wind_lift", lift)?;
-        validation::positive("shape.wind_max_speed", max_speed)?;
         let _call = self.enter_shape_call(shape_id)?;
         unsafe {
             ffi::b3Shape_ApplyWind(
@@ -383,7 +381,45 @@ impl World {
                 wind.into_raw(),
                 drag,
                 lift,
-                max_speed,
+                wake,
+            )
+        };
+        Ok(())
+    }
+
+    /// Tries to apply buoyancy forces to a convex shape against a water plane.
+    #[allow(clippy::too_many_arguments)]
+    pub fn apply_shape_buoyancy(
+        &mut self,
+        shape_id: ShapeId,
+        water_normal: impl Into<Vec3>,
+        water_position: impl Into<Pos>,
+        density: f32,
+        water_velocity: impl Into<Vec3>,
+        linear_drag: f32,
+        angular_drag: f32,
+        wake: bool,
+    ) -> Result<()> {
+        callback_state::check_not_in_callback()?;
+        let water_normal = water_normal.into();
+        let water_position = water_position.into();
+        let water_velocity = water_velocity.into();
+        validation::vec3("shape.buoyancy_normal", water_normal)?;
+        validation::position("shape.buoyancy_position", water_position)?;
+        validation::nonnegative("shape.buoyancy_density", density)?;
+        validation::vec3("shape.buoyancy_velocity", water_velocity)?;
+        validation::nonnegative("shape.buoyancy_linear_drag", linear_drag)?;
+        validation::nonnegative("shape.buoyancy_angular_drag", angular_drag)?;
+        let _call = self.enter_shape_call(shape_id)?;
+        unsafe {
+            ffi::b3Shape_ApplyBuoyancy(
+                shape_id.into_raw(),
+                water_normal.into_raw(),
+                water_position.into_raw(),
+                density,
+                water_velocity.into_raw(),
+                linear_drag,
+                angular_drag,
                 wake,
             )
         };

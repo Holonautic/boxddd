@@ -369,6 +369,26 @@ impl ContactHit<'_> {
         self.raw.approachSpeed
     }
 
+    /// Returns linear velocity of body A's center of mass at the start of the step.
+    pub fn linear_velocity_a(&self) -> Vec3 {
+        Vec3::from_raw(self.raw.linearVelocityA)
+    }
+
+    /// Returns angular velocity of body A at the start of the step.
+    pub fn angular_velocity_a(&self) -> Vec3 {
+        Vec3::from_raw(self.raw.angularVelocityA)
+    }
+
+    /// Returns linear velocity of body B's center of mass at the start of the step.
+    pub fn linear_velocity_b(&self) -> Vec3 {
+        Vec3::from_raw(self.raw.linearVelocityB)
+    }
+
+    /// Returns angular velocity of body B at the start of the step.
+    pub fn angular_velocity_b(&self) -> Vec3 {
+        Vec3::from_raw(self.raw.angularVelocityB)
+    }
+
     /// Returns the user material identifier for shape A.
     pub fn user_material_id_a(&self) -> u64 {
         self.raw.userMaterialIdA
@@ -489,6 +509,14 @@ pub struct ContactHitEvent {
     pub normal: Vec3,
     /// Relative approach speed at impact.
     pub approach_speed: f32,
+    /// Linear velocity of body A's center of mass at the start of the step.
+    pub linear_velocity_a: Vec3,
+    /// Angular velocity of body A at the start of the step.
+    pub angular_velocity_a: Vec3,
+    /// Linear velocity of body B's center of mass at the start of the step.
+    pub linear_velocity_b: Vec3,
+    /// Angular velocity of body B at the start of the step.
+    pub angular_velocity_b: Vec3,
     /// User material identifier for shape A.
     pub user_material_id_a: u64,
     /// User material identifier for shape B.
@@ -708,6 +736,10 @@ impl World {
                 point: Pos::from_raw(event.point),
                 normal: Vec3::from_raw(event.normal),
                 approach_speed: event.approachSpeed,
+                linear_velocity_a: Vec3::from_raw(event.linearVelocityA),
+                angular_velocity_a: Vec3::from_raw(event.angularVelocityA),
+                linear_velocity_b: Vec3::from_raw(event.linearVelocityB),
+                angular_velocity_b: Vec3::from_raw(event.angularVelocityB),
                 user_material_id_a: event.userMaterialIdA,
                 user_material_id_b: event.userMaterialIdB,
             })

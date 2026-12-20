@@ -187,15 +187,17 @@ fn apply_shape_wind_changes_dynamic_body_velocity_and_validates_inputs() {
         )
         .unwrap();
 
+    // b3Shape_ApplyWind returns early until the world has taken a non-zero step.
+    world.step(1.0 / 60.0, 4).unwrap();
     world
-        .apply_shape_wind(shape, [8.0, 0.0, 0.0], 1.0, 0.0, 10.0, true)
+        .apply_shape_wind(shape, [8.0, 0.0, 0.0], 1.0, 0.0, true)
         .unwrap();
     world.step(1.0 / 60.0, 4).unwrap();
     assert!(world.body_linear_velocity(body).unwrap().x > 0.0);
 
     assert_eq!(
         world
-            .apply_shape_wind(shape, [f32::NAN, 0.0, 0.0], 1.0, 0.0, 10.0, true)
+            .apply_shape_wind(shape, [f32::NAN, 0.0, 0.0], 1.0, 0.0, true)
             .unwrap_err(),
         Error::InvalidValue {
             context: "shape.wind",
@@ -204,7 +206,7 @@ fn apply_shape_wind_changes_dynamic_body_velocity_and_validates_inputs() {
     );
     assert_eq!(
         world
-            .apply_shape_wind(shape, [1.0, 0.0, 0.0], -1.0, 0.0, 10.0, true)
+            .apply_shape_wind(shape, [1.0, 0.0, 0.0], -1.0, 0.0, true)
             .unwrap_err(),
         Error::InvalidValue {
             context: "shape.wind_drag",

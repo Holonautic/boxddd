@@ -63,10 +63,7 @@ fn main() -> boxddd::Result<()> {
     println!("dynamic enabled after enable: {enabled_state}");
     assert!(enabled_state, "expected re-enabled body to report enabled");
 
-    world.set_body_motion_locks(
-        dynamic_body,
-        MotionLocks::new(false, false, true, true, true, false),
-    )?;
+    world.set_body_fixed_rotation(dynamic_body, true)?;
     world.apply_force_to_center(dynamic_body, [25.0, 0.0, 0.0], true)?;
     world.apply_linear_impulse_to_center(dynamic_body, [0.0, 4.0, 0.0], true)?;
 
@@ -79,10 +76,10 @@ fn main() -> boxddd::Result<()> {
     let kinematic_position = world.body_position(kinematic_body)?;
 
     println!(
-        "dynamic after force+impulse: position={:?}, velocity={:?}, locks={:?}",
+        "dynamic after force+impulse: position={:?}, velocity={:?}, fixed_rotation={}",
         dynamic_transform.p,
         dynamic_velocity,
-        world.body_motion_locks(dynamic_body)?
+        world.is_body_fixed_rotation(dynamic_body)?
     );
     println!("kinematic body moved to: {kinematic_position:?}");
 

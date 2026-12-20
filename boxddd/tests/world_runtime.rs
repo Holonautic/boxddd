@@ -1,6 +1,6 @@
 use boxddd::error::HandleKind;
 use boxddd::{
-    BodyType, DistanceJointDef, Error, Foundation, MotionLocks, QueryFilter, ShapeProxy, Sphere,
+    BodyType, DistanceJointDef, Error, Foundation, QueryFilter, ShapeProxy, Sphere,
     Vec3,
 };
 
@@ -138,12 +138,10 @@ fn body_runtime_setters_getters_and_buffers_work() {
     world.set_body_gravity_scale(body, 0.25).unwrap();
     assert_eq!(world.body_gravity_scale(body).unwrap(), 0.25);
 
-    let locks = MotionLocks::new(true, false, true, false, true, false);
-    world.set_body_motion_locks(body, locks).unwrap();
-    assert_eq!(world.body_motion_locks(body).unwrap(), locks);
-    world
-        .set_body_motion_locks(body, MotionLocks::default())
-        .unwrap();
+    world.set_body_fixed_rotation(body, true).unwrap();
+    assert!(world.is_body_fixed_rotation(body).unwrap());
+    world.set_body_fixed_rotation(body, false).unwrap();
+    assert!(!world.is_body_fixed_rotation(body).unwrap());
     world.set_body_bullet(body, true).unwrap();
     assert!(world.body_bullet(body).unwrap());
     world.enable_body_contact_recycling(body, false).unwrap();
@@ -361,5 +359,25 @@ fn a_rebuilt_static_tree_is_no_deeper_and_finds_the_same() {
     assert!(after <= 16, "a rebuilt tree of 2,000 leaves is about 11 deep: {after}");
     assert_eq!(world.overlap_aabb(bounds, boxddd::QueryFilter::default()).unwrap().len(), found);
     world.step(1.0 / 60.0, 4).unwrap();
+}
+
+#[test]
+fn collision_tolerances_validate_and_round_trip() {
+    let orig = boxddd::collision_tolerances();
+    assert_eq!(orig, (0.005, 0.02, 0.005));
+
+    assert!(boxddd::set_collision_tolerances(0.0, 0.02, 0.005).is_err());
+    assert!(boxddd::set_collision_tolerances(-0.001, 0.02, 0.005).is_err());
+    assert!(boxddd::set_collision_tolerances(f32::NAN, 0.02, 0.005).is_err());
+    assert!(boxddd::set_collision_tolerances(0.005, 0.02, 0.004).is_err());
+    assert!(boxddd::set_collision_tolerances(0.005, 0.005, 0.005).is_err());
+    assert!(boxddd::set_collision_tolerances(0.005, 0.01, 0.02).is_err());
+    assert_eq!(boxddd::collision_tolerances(), orig);
+
+    boxddd::set_collision_tolerances(0.0025, 0.015, 0.003).unwrap();
+    assert_eq!(boxddd::collision_tolerances(), (0.0025, 0.015, 0.003));
+
+    boxddd::set_collision_tolerances(orig.0, orig.1, orig.2).unwrap();
+    assert_eq!(boxddd::collision_tolerances(), orig);
 }
 

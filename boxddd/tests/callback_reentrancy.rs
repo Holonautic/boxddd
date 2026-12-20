@@ -244,18 +244,12 @@ fn callback_reentrancy_subprocess_case() {
         }
         "drop_shape_owners" => {
             let outer = query_world(foundation);
-            let bytes: CompoundBytes =
-                Compound::single_sphere(Sphere::new(Vec3::ZERO, 0.25), SurfaceMaterial::default())
-                    .unwrap()
-                    .into_bytes()
-                    .unwrap();
             let mut victims = Some((
                 Hull::rock(0.5).unwrap(),
                 MeshData::box_mesh(Vec3::ZERO, [1.0, 1.0, 1.0], true).unwrap(),
                 HeightField::grid(3, 3, [1.0, 1.0, 1.0], false).unwrap(),
                 Compound::single_sphere(Sphere::new(Vec3::ZERO, 0.5), SurfaceMaterial::default())
                     .unwrap(),
-                bytes,
                 Recording::new().unwrap(),
             ));
             let before = allocated_byte_count().unwrap();

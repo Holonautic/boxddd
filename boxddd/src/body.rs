@@ -1,6 +1,6 @@
 use crate::core::validation;
 use crate::error::Result;
-use crate::types::{MotionLocks, Pos, Quat, Vec3};
+use crate::types::{Pos, Quat, Vec3};
 use boxddd_sys::ffi;
 use std::ffi::CString;
 
@@ -62,8 +62,8 @@ pub struct BodyDef {
     pub sleep_threshold: f32,
     /// Optional UTF-8 debug name copied by Box3D during creation.
     pub name: Option<String>,
-    /// Per-axis linear and angular motion locks.
-    pub motion_locks: MotionLocks,
+    /// Locks rotation completely by zeroing inverse inertia and angular velocity.
+    pub fixed_rotation: bool,
     /// Whether the body may sleep.
     pub enable_sleep: bool,
     /// Whether the body starts awake.
@@ -91,7 +91,7 @@ impl BodyDef {
             gravity_scale: 1.0,
             sleep_threshold: 0.05 * length_units,
             name: None,
-            motion_locks: MotionLocks::default(),
+            fixed_rotation: false,
             enable_sleep: true,
             awake: true,
             enabled: true,
@@ -150,7 +150,7 @@ impl PreparedBodyDef<'_> {
             .as_ref()
             .map_or(std::ptr::null(), |name| name.as_ptr());
         raw.userData = std::ptr::null_mut();
-        raw.motionLocks = self.def.motion_locks.into_raw();
+        raw.fixedRotation = self.def.fixed_rotation;
         raw.enableSleep = self.def.enable_sleep;
         raw.isAwake = self.def.awake;
         raw.isEnabled = self.def.enabled;
@@ -256,9 +256,9 @@ impl BodyDefBuilder {
         self
     }
 
-    /// Sets per-axis motion locks.
-    pub fn motion_locks(mut self, locks: MotionLocks) -> Self {
-        self.def.motion_locks = locks;
+    /// Locks or unlocks body rotation.
+    pub fn fixed_rotation(mut self, fixed: bool) -> Self {
+        self.def.fixed_rotation = fixed;
         self
     }
 

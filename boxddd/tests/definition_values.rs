@@ -1,7 +1,7 @@
 use boxddd::error::InvalidValueReason;
 use boxddd::{
     BodyDef, BodyId, BodyType, BoxHull, Capacity, Compound, DistanceJointDef, Error, ExplosionDef,
-    Filter, FilterJointDef, Foundation, JointType, MeshData, MotionLocks, MotorJointDef,
+    Filter, FilterJointDef, Foundation, JointType, MeshData, MotorJointDef,
     ParallelJointDef, Pos, PrismaticJointDef, Quat, RevoluteJointDef, ShapeDef, Sphere,
     SphericalJointDef, SurfaceMaterial, Vec3, WeldJointDef, WheelJointDef, World, WorldDef,
 };
@@ -60,10 +60,7 @@ fn pure_definition_defaults_match_box3d_defaults() {
     assert_eq!(body.gravity_scale, raw_body.gravityScale);
     assert_eq!(body.sleep_threshold, raw_body.sleepThreshold);
     assert_eq!(body.name, None);
-    assert_eq!(
-        body.motion_locks,
-        MotionLocks::from_raw(raw_body.motionLocks)
-    );
+    assert_eq!(body.fixed_rotation, raw_body.fixedRotation);
     assert_eq!(body.enable_sleep, raw_body.enableSleep);
     assert_eq!(body.awake, raw_body.isAwake);
     assert_eq!(body.enabled, raw_body.isEnabled);

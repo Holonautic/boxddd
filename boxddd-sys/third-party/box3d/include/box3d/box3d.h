@@ -56,6 +56,13 @@ B3_API bool b3World_IsValid( b3WorldId id );
 /// accuracy. Usually 4.
 B3_API void b3World_Step( b3WorldId worldId, float timeStep, int subStepCount );
 
+/// The pull model for tasking. Instead of getting task callbacks from b3World_Step you can call
+/// this to kick off a step and get an array of tasks to execute.
+B3_API b3TaskBatch b3World_BeginStep( b3WorldId worldId, float timeStep, int subStepCount );
+
+/// Call this after executing each task batch. The step is done when the batch is empty.
+B3_API b3TaskBatch b3World_ContinueStep( b3WorldId worldId );
+
 /// Call this to draw shapes and other debug draw data
 B3_API void b3World_Draw( b3WorldId worldId, b3DebugDraw* draw, uint64_t maskBits );
 
@@ -79,9 +86,9 @@ B3_API b3ContactEvents b3World_GetContactEvents( b3WorldId worldId );
 /// reference to this data.
 B3_API b3JointEvents b3World_GetJointEvents( b3WorldId worldId );
 
-/// Overlap test for all shapes that *potentially* overlap the provided AABB
-B3_API b3TreeStats b3World_OverlapAABB( b3WorldId worldId, b3AABB aabb, b3QueryFilter filter,
-										b3OverlapResultFcn* fcn, void* context );
+/// Overlap test for all shapes that *potentially* overlap the provided AABB.
+B3_API b3TreeStats b3World_OverlapAABB( b3WorldId worldId, b3AABB aabb, b3QueryFilter filter, b3OverlapResultFcn* fcn,
+										void* context );
 
 /// b3World_OverlapAABB restricted to broad-phase trees selected by bodyTypeMask (bit i = 1 << b3BodyType).
 B3_API b3TreeStats b3World_OverlapAABBMasked( b3WorldId worldId, b3AABB aabb, b3QueryFilter filter, uint8_t bodyTypeMask,
@@ -90,8 +97,7 @@ B3_API b3TreeStats b3World_OverlapAABBMasked( b3WorldId worldId, b3AABB aabb, b3
 /// Overlap test for all shapes that overlap the provided shape proxy. The proxy points are relative
 /// to the world origin, which lets the query stay precise far from the world origin.
 B3_API b3TreeStats b3World_OverlapShape( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy,
-										 b3QueryFilter filter, b3OverlapResultFcn* fcn,
-										 void* context );
+										 b3QueryFilter filter, b3OverlapResultFcn* fcn, void* context );
 
 /// b3World_OverlapShape restricted to broad-phase trees selected by bodyTypeMask (bit i = 1 << b3BodyType).
 B3_API b3TreeStats b3World_OverlapShapeMasked( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy,
@@ -109,32 +115,50 @@ B3_API b3TreeStats b3World_OverlapShapeMasked( b3WorldId worldId, b3Pos origin, 
 /// @param fcn A user implemented callback function
 /// @param context A user context that is passed along to the callback function
 ///	@return traversal performance counters
-B3_API b3TreeStats b3World_CastRay( b3WorldId worldId, b3Pos origin, b3Vec3 translation,
-									b3QueryFilter filter, b3CastResultFcn* fcn, void* context );
+B3_API b3TreeStats b3World_CastRay( b3WorldId worldId, b3Pos origin, b3Vec3 translation, b3QueryFilter filter,
+									b3CastResultFcn* fcn, void* context );
 
 /// b3World_CastRay restricted to broad-phase trees selected by bodyTypeMask (bit i = 1 << b3BodyType).
-B3_API b3TreeStats b3World_CastRayMasked( b3WorldId worldId, b3Pos origin, b3Vec3 translation,
-										  b3QueryFilter filter, uint8_t bodyTypeMask, b3CastResultFcn* fcn, void* context );
+B3_API b3TreeStats b3World_CastRayMasked( b3WorldId worldId, b3Pos origin, b3Vec3 translation, b3QueryFilter filter,
+										  uint8_t bodyTypeMask, b3CastResultFcn* fcn, void* context );
 
 /// Cast a ray into the world to collect the closest hit. This is a convenience function. Ignores
 /// initial overlap. This is less general than b3World_CastRay() and does not allow for custom
 /// filtering. Ignores back-side collision on meshes and height-fields.
-B3_API b3RayResult b3World_CastRayClosest( b3WorldId worldId, b3Pos origin, b3Vec3 translation,
-										   b3QueryFilter filter );
+B3_API b3RayResult b3World_CastRayClosest( b3WorldId worldId, b3Pos origin, b3Vec3 translation, b3QueryFilter filter );
 
 /// Cast a shape through the world. Similar to a cast ray except that a shape is cast instead of a
 /// point. The proxy points are relative to the origin and the hit points come back as world
 /// positions, so the cast stays precise far from the world origin. Ignores back-side collision on
 /// meshes and height-fields.
 ///	@see b3World_CastRay
-B3_API b3TreeStats b3World_CastShape( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy,
-									  b3Vec3 translation, b3QueryFilter filter,
-									  b3CastResultFcn* fcn, void* context );
+B3_API b3TreeStats b3World_CastShape( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy, b3Vec3 translation,
+									  b3QueryFilter filter, b3CastResultFcn* fcn, void* context );
 
 /// b3World_CastShape restricted to broad-phase trees selected by bodyTypeMask (bit i = 1 << b3BodyType).
 B3_API b3TreeStats b3World_CastShapeMasked( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy,
 											b3Vec3 translation, b3QueryFilter filter, uint8_t bodyTypeMask,
 											b3CastResultFcn* fcn, void* context );
+
+/// Overlap test for all shapes that *potentially* overlap the provided AABB. This only considers static bodies,
+/// so it may be invoked concurrently with b3World_Step. This is not thread-safe with creation and destruction
+/// operations. This is a workaround for The Legend of California and may be removed later if the workaround is no
+/// longer needed. This is not part of a strategy to make concurrent queries thread-safe.
+B3_API b3TreeStats b3World_OverlapAABB_Static( b3WorldId worldId, b3AABB aabb, b3QueryFilter filter,
+											   b3OverlapResultFcn* fcn, void* context );
+
+/// Similar for shape overlap.
+B3_API b3TreeStats b3World_OverlapShape_Static( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy,
+												b3QueryFilter filter, b3OverlapResultFcn* fcn, void* context );
+
+/// Similar for cast ray.
+B3_API b3TreeStats b3World_CastRay_Static( b3WorldId worldId, b3Pos origin, b3Vec3 translation, b3QueryFilter filter,
+										   b3CastResultFcn* fcn, void* context );
+
+/// Similar for cast shape.
+B3_API b3TreeStats b3World_CastShape_Static( b3WorldId worldId, b3Pos origin, const b3ShapeProxy* proxy,
+											 b3Vec3 translation, b3QueryFilter filter, b3CastResultFcn* fcn,
+											 void* context );
 
 /// Cast a capsule mover through the world. This is a special shape cast that handles sliding along
 /// other shapes while reducing clipping. This is not a good source of information about what the
@@ -148,15 +172,14 @@ B3_API b3TreeStats b3World_CastShapeMasked( b3WorldId worldId, b3Pos origin, con
 /// @param fcn Optional callback for custom shape filtering
 /// @param context A user context that is passed along to the callback function
 /// @return the translation fraction
-B3_API float b3World_CastMover( b3WorldId worldId, b3Pos origin, const b3Capsule* mover,
-								b3Vec3 translation, b3QueryFilter filter, b3MoverFilterFcn* fcn,
-								void* context );
+B3_API float b3World_CastMover( b3WorldId worldId, b3Pos origin, const b3Capsule* mover, b3Vec3 translation,
+								b3QueryFilter filter, b3MoverFilterFcn* fcn, void* context );
 
 /// Collide a capsule mover with the world, gathering collision planes that can be fed to
 /// b3SolvePlanes. Useful for kinematic character movement. The mover and the returned planes are
 /// relative to the origin. Ignores back-side collision on meshes and height-fields.
-B3_API void b3World_CollideMover( b3WorldId worldId, b3Pos origin, const b3Capsule* mover,
-								  b3QueryFilter filter, b3PlaneResultFcn* fcn, void* context );
+B3_API void b3World_CollideMover( b3WorldId worldId, b3Pos origin, const b3Capsule* mover, b3QueryFilter filter,
+								  b3PlaneResultFcn* fcn, void* context );
 
 /// b3World_CollideMover, leaving out planes whose points would lie wholly below minY over the origin where it can tell
 /// before colliding: a mesh's triangles (on a body that is not turned) whose every corner is below it. Other planes under it
@@ -211,8 +234,7 @@ B3_API void b3World_SetHitEventThreshold( b3WorldId worldId, float value );
 B3_API float b3World_GetHitEventThreshold( b3WorldId worldId );
 
 /// Register the custom filter callback. This is optional.
-B3_API void b3World_SetCustomFilterCallback( b3WorldId worldId, b3CustomFilterFcn* fcn,
-											 void* context );
+B3_API void b3World_SetCustomFilterCallback( b3WorldId worldId, b3CustomFilterFcn* fcn, void* context );
 
 /// Register the pre-solve callback. This is optional.
 B3_API void b3World_SetPreSolveCallback( b3WorldId worldId, b3PreSolveFcn* fcn, void* context );
@@ -236,8 +258,7 @@ B3_API void b3World_Explode( b3WorldId worldId, const b3ExplosionDef* explosionD
 /// @param dampingRatio The contact bounciness with 1 being critical damping (non-dimensional)
 /// @param contactSpeed The maximum contact constraint push out speed (meters per second)
 /// @note Advanced feature
-B3_API void b3World_SetContactTuning( b3WorldId worldId, float hertz, float dampingRatio,
-									  float contactSpeed );
+B3_API void b3World_SetContactTuning( b3WorldId worldId, float hertz, float dampingRatio, float contactSpeed );
 
 /// Set the contact point recycling distance. Setting this to zero disables contact point recycling.
 /// Usually in meters.
@@ -445,8 +466,7 @@ B3_API void b3RecPlayer_SetWorkerCount( b3RecPlayer* player, int count );
 /// @param minIntervalFrames finest spacing between keyframes, in frames
 /// A zero budget or a non-positive interval keeps that value. Clears the existing ring, so call
 /// b3RecPlayer_Restart afterward to repopulate it under the new policy.
-B3_API void b3RecPlayer_SetKeyframePolicy( b3RecPlayer* player, size_t budgetBytes,
-										   int minIntervalFrames );
+B3_API void b3RecPlayer_SetKeyframePolicy( b3RecPlayer* player, size_t budgetBytes, int minIntervalFrames );
 
 /// @return the keyframe memory budget in bytes
 B3_API size_t b3RecPlayer_GetKeyframeBudget( const b3RecPlayer* player );
@@ -477,10 +497,8 @@ B3_API b3BodyId b3RecPlayer_GetBodyId( const b3RecPlayer* player, int index );
 /// @param createDebugShape called when a replayed shape is added; returns a user draw handle
 /// @param destroyDebugShape called when a replayed shape is removed; may be NULL
 /// @param context user context passed to both callbacks
-B3_API void b3RecPlayer_SetDebugShapeCallbacks( b3RecPlayer* player,
-												b3CreateDebugShapeCallback* createDebugShape,
-												b3DestroyDebugShapeCallback* destroyDebugShape,
-												void* context );
+B3_API void b3RecPlayer_SetDebugShapeCallbacks( b3RecPlayer* player, b3CreateDebugShapeCallback* createDebugShape,
+												b3DestroyDebugShapeCallback* destroyDebugShape, void* context );
 
 /// Draw the spatial queries recorded during the most recently replayed frame, layered on top of the
 /// world. Call after b3World_Draw. NULL draw function pointers are skipped.
@@ -489,8 +507,7 @@ B3_API void b3RecPlayer_SetDebugShapeCallbacks( b3RecPlayer* player,
 /// @param queryIndex index of the frame query to draw, or -1 to draw all of them
 /// @param selectedIndex index of the query to emphasize (reserved color plus a label), or -1 for
 /// none
-B3_API void b3RecPlayer_DrawFrameQueries( b3RecPlayer* player, b3DebugDraw* draw, int queryIndex,
-										  int selectedIndex );
+B3_API void b3RecPlayer_DrawFrameQueries( b3RecPlayer* player, b3DebugDraw* draw, int queryIndex, int selectedIndex );
 
 /// The kind of a recorded spatial query, matching the public query and cast functions.
 typedef enum b3RecQueryType
@@ -534,8 +551,7 @@ B3_API int b3RecPlayer_GetFrameQueryCount( const b3RecPlayer* player );
 B3_API b3RecQueryInfo b3RecPlayer_GetFrameQuery( const b3RecPlayer* player, int index );
 
 /// Get one result of a recorded query from the most recently replayed frame.
-B3_API b3RecQueryHit b3RecPlayer_GetFrameQueryHit( const b3RecPlayer* player, int queryIndex,
-												   int hitIndex );
+B3_API b3RecQueryHit b3RecPlayer_GetFrameQueryHit( const b3RecPlayer* player, int queryIndex, int hitIndex );
 
 /**@}*/ // recording
 
@@ -625,8 +641,7 @@ B3_API void b3Body_SetAngularVelocity( b3BodyId bodyId, b3Vec3 angularVelocity )
 /// The result will be close but maybe not exact. This is meant for kinematic bodies.
 /// The target is not applied if the velocity would be below the sleep threshold.
 /// This will optionally wake the body if asleep, but only if the movement is significant.
-B3_API void b3Body_SetTargetTransform( b3BodyId bodyId, b3WorldTransform target, float timeStep,
-									   bool wake );
+B3_API void b3Body_SetTargetTransform( b3BodyId bodyId, b3WorldTransform target, float timeStep, bool wake );
 
 /// Get the linear velocity of a local point attached to a body. Usually in meters per second.
 B3_API b3Vec3 b3Body_GetLocalPointVelocity( b3BodyId bodyId, b3Vec3 localPoint );
@@ -775,11 +790,11 @@ B3_API void b3Body_Disable( b3BodyId bodyId );
 /// Enable a body by adding it to the simulation. This is expensive.
 B3_API void b3Body_Enable( b3BodyId bodyId );
 
-/// Set the motion locks on this body.
-B3_API void b3Body_SetMotionLocks( b3BodyId bodyId, b3MotionLocks locks );
+/// Fix the rotation of this body. Sets the angular velocity to zero.
+B3_API void b3Body_SetFixedRotation( b3BodyId bodyId, bool flag );
 
-/// Get the motion locks for this body.
-B3_API b3MotionLocks b3Body_GetMotionLocks( b3BodyId bodyId );
+/// Does this body have fixed rotation?
+B3_API bool b3Body_IsFixedRotation( b3BodyId bodyId );
 
 /// Set this body to be a bullet. A bullet does continuous collision detection
 /// against dynamic bodies (but not other bullets).
@@ -852,35 +867,30 @@ B3_API float b3Body_GetClosestPoint( b3BodyId bodyId, b3Vec3* result, b3Vec3 tar
 
 /// Cast a ray at a specific body using a specified body transform.
 /// Ignores back-side collision on meshes and height-fields.
-B3_API b3BodyCastResult b3Body_CastRay( b3BodyId bodyId, b3Pos origin, b3Vec3 translation,
-										b3QueryFilter filter, float maxFraction,
-										b3WorldTransform bodyTransform );
+B3_API b3BodyCastResult b3Body_CastRay( b3BodyId bodyId, b3Pos origin, b3Vec3 translation, b3QueryFilter filter,
+										float maxFraction, b3WorldTransform bodyTransform );
 
 /// Cast a shape at a specific body using a specified body transform.
 /// Ignores back-side collision on meshes and height-fields.
-B3_API b3BodyCastResult b3Body_CastShape( b3BodyId bodyId, b3Pos origin, const b3ShapeProxy* proxy,
-										  b3Vec3 translation, b3QueryFilter filter,
-										  float maxFraction, bool canEncroach,
+B3_API b3BodyCastResult b3Body_CastShape( b3BodyId bodyId, b3Pos origin, const b3ShapeProxy* proxy, b3Vec3 translation,
+										  b3QueryFilter filter, float maxFraction, bool canEncroach,
 										  b3WorldTransform bodyTransform );
 
 /// Overlap a shape with a specific body using a specified body transform.
-B3_API bool b3Body_OverlapShape( b3BodyId bodyId, b3Pos origin, const b3ShapeProxy* proxy,
-								 b3QueryFilter filter, b3WorldTransform bodyTransform );
+B3_API bool b3Body_OverlapShape( b3BodyId bodyId, b3Pos origin, const b3ShapeProxy* proxy, b3QueryFilter filter,
+								 b3WorldTransform bodyTransform );
 
 /// Collide a character mover with a specific body using a specified body transform.
 /// Only considers convex shapes on the body.
-B3_API int b3Body_CollideMover( b3BodyId bodyId, b3BodyPlaneResult* bodyPlanes, int planeCapacity,
-								b3Pos origin, const b3Capsule* mover, b3QueryFilter filter,
-								b3WorldTransform bodyTransform );
+B3_API int b3Body_CollideMover( b3BodyId bodyId, b3BodyPlaneResult* bodyPlanes, int planeCapacity, b3Pos origin,
+								const b3Capsule* mover, b3QueryFilter filter, b3WorldTransform bodyTransform );
 
 /// Perform a time of impact between a character mover and a body using specified sweep transforms.
 /// Initial overlap of any shape on the body is ignored. A non-overlapped shape can still be hit.
 /// Only considers convex shapes on the body.
-B3_API b3BodyTOIResult b3Body_TimeOfImpactMover( b3BodyId bodyId, b3Pos origin,
-												 const b3Capsule* mover, b3Vec3 moverTranslation,
-												 b3QueryFilter filter,
-												 b3WorldTransform bodyTransform1,
-												 b3WorldTransform bodyTransform2 );
+B3_API b3BodyTOIResult b3Body_TimeOfImpactMover( b3BodyId bodyId, b3Pos origin, const b3Capsule* mover,
+												 b3Vec3 moverTranslation, b3QueryFilter filter,
+												 b3WorldTransform bodyTransform1, b3WorldTransform bodyTransform2 );
 
 /** @} */ // body
 
@@ -899,29 +909,25 @@ B3_API b3BodyTOIResult b3Body_TimeOfImpactMover( b3BodyId bodyId, b3Pos origin,
 /// Create a circle shape and attach it to a body. The shape definition and geometry are fully
 /// cloned. Contacts are not created until the next time step.
 /// @return the shape id for accessing the shape
-B3_API b3ShapeId b3CreateSphereShape( b3BodyId bodyId, const b3ShapeDef* def,
-									  const b3Sphere* sphere );
+B3_API b3ShapeId b3CreateSphereShape( b3BodyId bodyId, const b3ShapeDef* def, const b3Sphere* sphere );
 
 /// Create a capsule shape and attach it to a body. The shape definition and geometry are fully
 /// cloned. Contacts are not created until the next time step.
 /// @return the shape id for accessing the shape
-B3_API b3ShapeId b3CreateCapsuleShape( b3BodyId bodyId, const b3ShapeDef* def,
-									   const b3Capsule* capsule );
+B3_API b3ShapeId b3CreateCapsuleShape( b3BodyId bodyId, const b3ShapeDef* def, const b3Capsule* capsule );
 
 /// Create a convex hull shape and attach it to a body. The shape definition is fully cloned.
 /// Contacts are not created until the next time step.
 /// @return the shape id for accessing the shape
-B3_API b3ShapeId b3CreateHullShape( b3BodyId bodyId, const b3ShapeDef* def,
-									const b3HullData* hull );
+B3_API b3ShapeId b3CreateHullShape( b3BodyId bodyId, const b3ShapeDef* def, const b3HullData* hull );
 
 /// Create a convex hull shape and attach it to a body. The hull is cloned then transformed with
 /// scale applied first. Use this for non-uniform or mirrored scale or a baked local transform. The
 /// baked result is shared through the world hull database. The shape definition and geometry are
 /// fully cloned. Contacts are not created until the next time step.
 /// @return the shape id for accessing the shape
-B3_API b3ShapeId b3CreateTransformedHullShape( b3BodyId bodyId, const b3ShapeDef* def,
-											   const b3HullData* hull, b3Transform transform,
-											   b3Vec3 scale );
+B3_API b3ShapeId b3CreateTransformedHullShape( b3BodyId bodyId, const b3ShapeDef* def, const b3HullData* hull,
+											   b3Transform transform, b3Vec3 scale );
 
 /// Create a mesh hull shape and attach it to a body. The shape definition is fully cloned but the
 /// mesh is not. Contacts are not created until the next time step. Mesh collision only creates
@@ -929,8 +935,7 @@ B3_API b3ShapeId b3CreateTransformedHullShape( b3BodyId bodyId, const b3ShapeDef
 /// @warning this holds reference to the input mesh data which must remain valid for the lifetime of
 /// this shape
 /// @return the shape id for accessing the shape
-B3_API b3ShapeId b3CreateMeshShape( b3BodyId bodyId, const b3ShapeDef* def, const b3MeshData* mesh,
-									b3Vec3 scale );
+B3_API b3ShapeId b3CreateMeshShape( b3BodyId bodyId, const b3ShapeDef* def, const b3MeshData* mesh, b3Vec3 scale );
 
 /// Create a height-field shape and attach it to a body. The shape definition is fully cloned but
 /// the height field is not. Contacts are not created until the next time step. Height field is only
@@ -944,8 +949,7 @@ B3_API b3ShapeId b3CreateHeightFieldShape( b3BodyId bodyId, const b3ShapeDef* de
 /// Baked compound shapes are only allowed on static bodies.
 /// Note: runtime compounds are achieved by adding multiple shapes to a body.
 /// Runtime compounds can be dynamic and/or kinematic.
-B3_API b3ShapeId b3CreateBakedCompoundShape( b3BodyId bodyId, b3ShapeDef* def,
-											 const b3CompoundData* compound );
+B3_API b3ShapeId b3CreateBakedCompoundShape( b3BodyId bodyId, b3ShapeDef* def, const b3CompoundData* compound );
 
 /// Destroy a shape. You may defer the body mass update which can improve performance if several
 /// shapes on a
@@ -1011,8 +1015,7 @@ B3_API b3SurfaceMaterial b3Shape_GetSurfaceMaterial( b3ShapeId shapeId );
 B3_API int b3Shape_GetMeshMaterialCount( b3ShapeId shapeId );
 
 /// Set a surface material for a mesh shape.
-B3_API void b3Shape_SetMeshMaterial( b3ShapeId shapeId, b3SurfaceMaterial surfaceMaterial,
-									 int index );
+B3_API void b3Shape_SetMeshMaterial( b3ShapeId shapeId, b3SurfaceMaterial surfaceMaterial, int index );
 
 /// Get a surface material for a mesh shape
 B3_API b3SurfaceMaterial b3Shape_GetMeshSurfaceMaterial( b3ShapeId shapeId, int index );
@@ -1137,16 +1140,28 @@ B3_API b3Vec3 b3Shape_GetClosestPoint( b3ShapeId shapeId, b3Vec3 target );
 
 /// Apply a wind force to the body for this shape using the density of air. This considers
 /// the projected area of the shape in the wind direction. This also considers
-/// the relative velocity of the shape.
+/// the relative velocity of the shape. This function returns early if the world has not been
+/// stepped or it has been stepped with a zero time step. The wind is clamped internally for stability.
 /// @param shapeId the shape id
 /// @param wind the wind velocity in world space
 /// @param drag the drag coefficient, the force that opposes the relative velocity
 /// @param lift the lift coefficient, the force that is perpendicular to the relative velocity
-/// @param maxSpeed the maximum relative speed. Speed cap is necessary for stability. Typically
-/// 10m/s or less.
 /// @param wake should this wake the body
-B3_API void b3Shape_ApplyWind( b3ShapeId shapeId, b3Vec3 wind, float drag, float lift,
-							   float maxSpeed, bool wake );
+B3_API void b3Shape_ApplyWind( b3ShapeId shapeId, b3Vec3 wind, float drag, float lift, bool wake );
+
+/// Apply a buoyancy force to the body for this shape using the density of water. This function returns early if the
+/// world has not been stepped or it has been stepped with a zero time step. The drag is clamped internally for
+/// stability.
+/// @param shapeId the shape id
+/// @param waterNormal the unit normal of the water surface, pointing up out of the water.
+/// @param waterPosition a world position on the water surface.
+/// @param density the density of water, you can tweak this to make the shape porous.
+/// @param waterVelocity the water velocity used to simulate a current.
+/// @param linearDrag linear drag force coefficient, in units of 1/s.
+/// @param angularDrag angular drag torque coefficient, in units of 1/s.
+/// @param wake should this wake the body
+B3_API void b3Shape_ApplyBuoyancy( b3ShapeId shapeId, b3Vec3 waterNormal, b3Pos waterPosition, float density,
+								   b3Vec3 waterVelocity, float linearDrag, float angularDrag, bool wake );
 
 /** @} */ // shape
 
@@ -1271,6 +1286,30 @@ B3_API float b3ParallelJoint_GetMaxTorque( b3JointId jointId );
 /** @} */ // parallel_joint
 
 /**
+ * @defgroup motion_lock_joint Motion Lock Joint
+ * @brief Functions for the motion lock joint.
+ * @{
+ */
+
+/// Create a motion lock joint.
+/// @see b3MotionLockJointDef for details
+B3_API b3JointId b3CreateMotionLockJoint( b3WorldId worldId, const b3MotionLockJointDef* def );
+
+/// Enable/disable a linear lock.
+B3_API void b3MotionLockJoint_EnableLinearLock( b3JointId jointId, int axis, bool flag );
+
+/// Is a linear lock enabled?
+B3_API bool b3MotionLockJoint_IsLinearLockEnabled( b3JointId jointId, int axis );
+
+/// Enable/disable the angular lock.
+B3_API void b3MotionLockJoint_EnableAngularLock( b3JointId jointId, bool flag );
+
+/// Is the angular lock enabled?
+B3_API bool b3MotionLockJoint_IsAngularLockEnabled( b3JointId jointId );
+
+/** @} */ // motion_lock_joint
+
+/**
  * @defgroup distance_joint Distance Joint
  * @brief Functions for the distance joint.
  * @{
@@ -1295,12 +1334,10 @@ B3_API void b3DistanceJoint_EnableSpring( b3JointId jointId, bool enableSpring )
 B3_API bool b3DistanceJoint_IsSpringEnabled( b3JointId jointId );
 
 /// Set the force range for the spring.
-B3_API void b3DistanceJoint_SetSpringForceRange( b3JointId jointId, float lowerForce,
-												 float upperForce );
+B3_API void b3DistanceJoint_SetSpringForceRange( b3JointId jointId, float lowerForce, float upperForce );
 
 /// Get the force range for the spring.
-B3_API void b3DistanceJoint_GetSpringForceRange( b3JointId jointId, float* lowerForce,
-												 float* upperForce );
+B3_API void b3DistanceJoint_GetSpringForceRange( b3JointId jointId, float* lowerForce, float* upperForce );
 
 /// Set the spring stiffness in Hertz
 B3_API void b3DistanceJoint_SetSpringHertz( b3JointId jointId, float hertz );
@@ -1432,6 +1469,9 @@ B3_API void b3MotorJoint_SetMaxSpringTorque( b3JointId jointId, float maxTorque 
 /// Get the maximum spring torque in newtons * meters
 B3_API float b3MotorJoint_GetMaxSpringTorque( b3JointId jointId );
 
+/// Reset accumulated linear and angular warm-start impulses on a motor joint to zero.
+B3_API void b3MotorJoint_ResetImpulse( b3JointId jointId );
+
 /**@}*/ // motor_joint
 
 /**
@@ -1506,10 +1546,10 @@ B3_API void b3PogoJoint_SetMaxCompressionForce( b3JointId jointId, float force )
 /// Get the max compression force, usually in Newtons.
 B3_API float b3PogoJoint_GetMaxCompressionForce( b3JointId jointId );
 
-// Set the unit ground normal.
+/// Set the unit ground normal.
 B3_API void b3PogoJoint_SetNormal( b3JointId jointId, b3Vec3 normal );
 
-// Get the unit ground normal.
+/// Get the unit ground normal.
 B3_API b3Vec3 b3PogoJoint_GetNormal( b3JointId jointId );
 
 /// Get the current length of the pogo.
@@ -1652,6 +1692,12 @@ B3_API void b3RevoluteJoint_SetSpringDampingRatio( b3JointId jointId, float damp
 /// Get the revolute joint spring damping ratio, non-dimensional
 B3_API float b3RevoluteJoint_GetSpringDampingRatio( b3JointId jointId );
 
+/// Set the maximum spring torque. Usually in newton-meters.
+B3_API void b3RevoluteJoint_SetMaxSpringTorque( b3JointId jointId, float torque );
+
+/// Get the maximum spring torque. Usually in newton-meters.
+B3_API float b3RevoluteJoint_GetMaxSpringTorque( b3JointId jointId );
+
 /// Set the revolute joint target angle in radians
 B3_API void b3RevoluteJoint_SetTargetAngle( b3JointId jointId, float targetRadians );
 
@@ -1675,8 +1721,7 @@ B3_API float b3RevoluteJoint_GetLowerLimit( b3JointId jointId );
 B3_API float b3RevoluteJoint_GetUpperLimit( b3JointId jointId );
 
 /// Set the revolute joint limits in radians
-B3_API void b3RevoluteJoint_SetLimits( b3JointId jointId, float lowerLimitRadians,
-									   float upperLimitRadians );
+B3_API void b3RevoluteJoint_SetLimits( b3JointId jointId, float lowerLimitRadians, float upperLimitRadians );
 
 /// Enable/disable a revolute joint motor
 B3_API void b3RevoluteJoint_EnableMotor( b3JointId jointId, bool enableMotor );
@@ -1742,8 +1787,7 @@ B3_API float b3SphericalJoint_GetLowerTwistLimit( b3JointId jointId );
 B3_API float b3SphericalJoint_GetUpperTwistLimit( b3JointId jointId );
 
 /// Set the spherical joint limits in radians
-B3_API void b3SphericalJoint_SetTwistLimits( b3JointId jointId, float lowerLimitRadians,
-											 float upperLimitRadians );
+B3_API void b3SphericalJoint_SetTwistLimits( b3JointId jointId, float lowerLimitRadians, float upperLimitRadians );
 
 /// Get the spherical joint current twist angle in radians.
 B3_API float b3SphericalJoint_GetTwistAngle( b3JointId jointId );
@@ -1778,9 +1822,7 @@ B3_API void b3SphericalJoint_EnableMotor( b3JointId jointId, bool enableMotor );
 /// Is the spherical joint motor enabled?
 B3_API bool b3SphericalJoint_IsMotorEnabled( b3JointId jointId );
 
-/// Set the spherical joint motor velocity in radians per second. This is the relative angular
-/// velocity between the two bodies in world space.
-/// motorVelocity = angularVelocityB - angularVelocityA
+/// Set the spherical joint motor velocity in radians per second.
 B3_API void b3SphericalJoint_SetMotorVelocity( b3JointId jointId, b3Vec3 motorVelocity );
 
 /// Get the spherical joint motor velocity in radians per second
@@ -1796,6 +1838,58 @@ B3_API void b3SphericalJoint_SetMaxMotorTorque( b3JointId jointId, float torque 
 B3_API float b3SphericalJoint_GetMaxMotorTorque( b3JointId jointId );
 
 /**@}*/ // spherical_joint
+
+/**
+ * @defgroup tire_joint Tire Joint
+ * @brief Functions for the tire joint. Used for vehicle simulation.
+ *
+ * @warning Experimental. The tire joint may change in future versions.
+ * @{
+ */
+
+/// Create a tire joint.
+B3_API b3JointId b3CreateTireJoint( b3WorldId worldId, const b3TireJointDef* def );
+
+/// Update the tire contact point. Usually from a ray or shape cast.
+B3_API void b3TireJoint_SetContact( b3JointId jointId, b3Vec3 localPointA, b3Vec3 normal );
+
+/// Get the tire contact normal.
+B3_API b3Vec3 b3TireJoint_GetNormal( b3JointId jointId );
+
+/// Set the current brake force. Used to apply brakes.
+B3_API void b3TireJoint_SetBrakeForce( b3JointId jointId, float force );
+
+/// Get the current brake force.
+B3_API float b3TireJoint_GetBrakeForce( b3JointId jointId );
+
+/// Get the current suspension length.
+B3_API float b3TireJoint_GetSuspensionLength( b3JointId jointId );
+
+/// Get the suspension normal force.
+B3_API float b3TireJoint_GetNormalForce( b3JointId jointId );
+
+/// Get the friction lateral (side-ways) force.
+B3_API float b3TireJoint_GetLateralForce( b3JointId jointId );
+
+/// Get the rolling (grip) force.
+B3_API float b3TireJoint_GetRollingForce( b3JointId jointId );
+
+/// Is the tire friction at the limit?
+B3_API bool b3TireJoint_IsSaturated( b3JointId jointId );
+
+/// Get the suspension impulse.
+B3_API float b3TireJoint_GetSuspensionImpulse( b3JointId jointId );
+
+/// Get the stop impulse (bottom out).
+B3_API float b3TireJoint_GetStopImpulse( b3JointId jointId );
+
+/// Get the lateral friction impulse.
+B3_API float b3TireJoint_GetLateralImpulse( b3JointId jointId );
+
+/// Get the forward friction impulse.
+B3_API float b3TireJoint_GetRollingImpulse( b3JointId jointId );
+
+/**@}*/ // tire_joint
 
 /**
  * @defgroup weld_joint Weld Joint
@@ -1948,8 +2042,7 @@ B3_API float b3WheelJoint_GetLowerSteeringLimit( b3JointId jointId );
 B3_API float b3WheelJoint_GetUpperSteeringLimit( b3JointId jointId );
 
 /// Set the wheel joint steering limits in radians.
-B3_API void b3WheelJoint_SetSteeringLimits( b3JointId jointId, float lowerRadians,
-											float upperRadians );
+B3_API void b3WheelJoint_SetSteeringLimits( b3JointId jointId, float lowerRadians, float upperRadians );
 
 /// Set the wheel joint target steering angle in radians.
 B3_API void b3WheelJoint_SetTargetSteeringAngle( b3JointId jointId, float radians );

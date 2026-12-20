@@ -162,6 +162,10 @@ fn motor_prismatic_and_revolute_runtime_apis_round_trip() {
     assert_close(world.motor_joint_angular_damping_ratio(motor).unwrap(), 0.9);
     assert_close(world.motor_joint_max_spring_force(motor).unwrap(), 15.0);
     assert_close(world.motor_joint_max_spring_torque(motor).unwrap(), 16.0);
+    world.step(1.0 / 60.0, 4).unwrap();
+    world.reset_motor_joint_impulse(motor).unwrap();
+    assert_vec3_close(world.joint_constraint_force(motor).unwrap(), Vec3::ZERO);
+    assert_vec3_close(world.joint_constraint_torque(motor).unwrap(), Vec3::ZERO);
 
     let prismatic = world
         .create_prismatic_joint(PrismaticJointDef::new(a, b))

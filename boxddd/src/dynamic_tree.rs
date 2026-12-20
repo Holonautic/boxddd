@@ -921,7 +921,7 @@ mod tests {
         let baseline = unsafe { ffi::b3DynamicTree_GetProxyCount(&tree.inner().raw) };
 
         assert_eq!(baseline, 1);
-        assert!(trusted_proxy_node(&tree.inner().raw, candidate.into_raw()).is_some());
+        assert!(trusted_proxy(&tree.inner().raw, candidate.into_raw()).is_some());
         assert!(!proxy_compensation_is_verified(
             &tree.inner().raw,
             candidate.into_raw(),

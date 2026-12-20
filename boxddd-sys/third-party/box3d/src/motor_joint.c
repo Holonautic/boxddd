@@ -15,6 +15,8 @@
 
 void b3MotorJoint_SetLinearVelocity( b3JointId jointId, b3Vec3 velocity )
 {
+	B3_CHECK_INPUT( b3IsValidVec3( velocity ) );
+
 	b3World* world = b3GetWorld( jointId.world0 );
 	B3_REC( world, MotorJointSetLinearVelocity, jointId, velocity );
 	b3JointSim* joint = b3GetJointSimCheckType( jointId, b3_motorJoint );
@@ -29,6 +31,8 @@ b3Vec3 b3MotorJoint_GetLinearVelocity( b3JointId jointId )
 
 void b3MotorJoint_SetAngularVelocity( b3JointId jointId, b3Vec3 velocity )
 {
+	B3_CHECK_INPUT( b3IsValidVec3( velocity ) );
+
 	b3World* world = b3GetWorld( jointId.world0 );
 	B3_REC( world, MotorJointSetAngularVelocity, jointId, velocity );
 	b3JointSim* joint = b3GetJointSimCheckType( jointId, b3_motorJoint );
@@ -43,6 +47,8 @@ b3Vec3 b3MotorJoint_GetAngularVelocity( b3JointId jointId )
 
 void b3MotorJoint_SetMaxVelocityTorque( b3JointId jointId, float maxTorque )
 {
+	B3_CHECK_INPUT( b3IsValidFloat( maxTorque ) );
+
 	b3World* world = b3GetWorld( jointId.world0 );
 	B3_REC( world, MotorJointSetMaxVelocityTorque, jointId, maxTorque );
 	b3JointSim* joint = b3GetJointSimCheckType( jointId, b3_motorJoint );
@@ -57,6 +63,8 @@ float b3MotorJoint_GetMaxVelocityTorque( b3JointId jointId )
 
 void b3MotorJoint_SetMaxVelocityForce( b3JointId jointId, float maxForce )
 {
+	B3_CHECK_INPUT( b3IsValidFloat( maxForce ) );
+
 	b3World* world = b3GetWorld( jointId.world0 );
 	B3_REC( world, MotorJointSetMaxVelocityForce, jointId, maxForce );
 	b3JointSim* joint = b3GetJointSimCheckType( jointId, b3_motorJoint );
@@ -71,6 +79,8 @@ float b3MotorJoint_GetMaxVelocityForce( b3JointId jointId )
 
 void b3MotorJoint_SetLinearHertz( b3JointId jointId, float hertz )
 {
+	B3_CHECK_INPUT( b3IsValidFloat( hertz ) );
+
 	b3World* world = b3GetWorld( jointId.world0 );
 	B3_REC( world, MotorJointSetLinearHertz, jointId, hertz );
 	b3JointSim* joint = b3GetJointSimCheckType( jointId, b3_motorJoint );
@@ -85,6 +95,8 @@ float b3MotorJoint_GetLinearHertz( b3JointId jointId )
 
 void b3MotorJoint_SetLinearDampingRatio( b3JointId jointId, float damping )
 {
+	B3_CHECK_INPUT( b3IsValidFloat( damping ) );
+
 	b3World* world = b3GetWorld( jointId.world0 );
 	B3_REC( world, MotorJointSetLinearDampingRatio, jointId, damping );
 	b3JointSim* joint = b3GetJointSimCheckType( jointId, b3_motorJoint );
@@ -99,6 +111,8 @@ float b3MotorJoint_GetLinearDampingRatio( b3JointId jointId )
 
 void b3MotorJoint_SetAngularHertz( b3JointId jointId, float hertz )
 {
+	B3_CHECK_INPUT( b3IsValidFloat( hertz ) );
+
 	b3World* world = b3GetWorld( jointId.world0 );
 	B3_REC( world, MotorJointSetAngularHertz, jointId, hertz );
 	b3JointSim* joint = b3GetJointSimCheckType( jointId, b3_motorJoint );
@@ -113,6 +127,8 @@ float b3MotorJoint_GetAngularHertz( b3JointId jointId )
 
 void b3MotorJoint_SetAngularDampingRatio( b3JointId jointId, float damping )
 {
+	B3_CHECK_INPUT( b3IsValidFloat( damping ) );
+
 	b3World* world = b3GetWorld( jointId.world0 );
 	B3_REC( world, MotorJointSetAngularDampingRatio, jointId, damping );
 	b3JointSim* joint = b3GetJointSimCheckType( jointId, b3_motorJoint );
@@ -127,6 +143,8 @@ float b3MotorJoint_GetAngularDampingRatio( b3JointId jointId )
 
 void b3MotorJoint_SetMaxSpringForce( b3JointId jointId, float maxForce )
 {
+	B3_CHECK_INPUT( b3IsValidFloat( maxForce ) );
+
 	b3World* world = b3GetWorld( jointId.world0 );
 	B3_REC( world, MotorJointSetMaxSpringForce, jointId, maxForce );
 	b3JointSim* joint = b3GetJointSimCheckType( jointId, b3_motorJoint );
@@ -141,6 +159,8 @@ float b3MotorJoint_GetMaxSpringForce( b3JointId jointId )
 
 void b3MotorJoint_SetMaxSpringTorque( b3JointId jointId, float maxTorque )
 {
+	B3_CHECK_INPUT( b3IsValidFloat( maxTorque ) );
+
 	b3World* world = b3GetWorld( jointId.world0 );
 	B3_REC( world, MotorJointSetMaxSpringTorque, jointId, maxTorque );
 	b3JointSim* joint = b3GetJointSimCheckType( jointId, b3_motorJoint );
@@ -151,6 +171,15 @@ float b3MotorJoint_GetMaxSpringTorque( b3JointId jointId )
 {
 	b3JointSim* joint = b3GetJointSimCheckType( jointId, b3_motorJoint );
 	return joint->motorJoint.maxSpringTorque;
+}
+
+void b3MotorJoint_ResetImpulse( b3JointId jointId )
+{
+	b3JointSim* joint = b3GetJointSimCheckType( jointId, b3_motorJoint );
+	joint->motorJoint.linearVelocityImpulse = b3Vec3_zero;
+	joint->motorJoint.angularVelocityImpulse = b3Vec3_zero;
+	joint->motorJoint.linearSpringImpulse = b3Vec3_zero;
+	joint->motorJoint.angularSpringImpulse = b3Vec3_zero;
 }
 
 b3Vec3 b3GetMotorJointForce( b3World* world, b3JointSim* base )
@@ -193,8 +222,8 @@ void b3PrepareMotorJoint( b3JointSim* base, b3StepContext* context )
 
 	B3_ASSERT( bodyA->setIndex == b3_awakeSet || bodyB->setIndex == b3_awakeSet );
 
-	b3SolverSet* setA = b3Array_Get( world->solverSets, bodyA->setIndex  );
-	b3SolverSet* setB = b3Array_Get( world->solverSets, bodyB->setIndex  );
+	b3SolverSet* setA = b3GetFixedSolverSet( world, bodyA->setIndex );
+	b3SolverSet* setB = b3GetFixedSolverSet( world, bodyB->setIndex );
 
 	int localIndexA = bodyA->localIndex;
 	int localIndexB = bodyB->localIndex;
@@ -235,6 +264,29 @@ void b3PrepareMotorJoint( b3JointSim* base, b3StepContext* context )
 		joint->linearSpringImpulse = b3Vec3_zero;
 		joint->angularSpringImpulse = b3Vec3_zero;
 	}
+	else
+	{
+		// Clear impulses when features are disabled.
+		if ( ( joint->maxSpringForce > 0.0f && joint->linearHertz > 0.0f ) == false )
+		{
+			joint->linearSpringImpulse = b3Vec3_zero;
+		}
+
+		if ( ( joint->maxVelocityForce > 0.0f ) == false )
+		{
+			joint->linearVelocityImpulse = b3Vec3_zero;
+		}
+
+		if ( base->fixedRotation || ( joint->maxSpringTorque > 0.0f && joint->angularHertz > 0.0f ) == false )
+		{
+			joint->angularSpringImpulse = b3Vec3_zero;
+		}
+
+		if ( base->fixedRotation || ( joint->maxVelocityTorque > 0.0f ) == false )
+		{
+			joint->angularVelocityImpulse = b3Vec3_zero;
+		}
+	}
 }
 
 void b3WarmStartMotorJoint( b3JointSim* base, b3StepContext* context )
@@ -260,13 +312,22 @@ void b3WarmStartMotorJoint( b3JointSim* base, b3StepContext* context )
 	b3Vec3 linearImpulse = b3Add( joint->linearVelocityImpulse, joint->linearSpringImpulse );
 	b3Vec3 angularImpulse = b3Add( joint->angularVelocityImpulse, joint->angularSpringImpulse );
 
-	stateA->linearVelocity = b3MulSub( stateA->linearVelocity, mA, linearImpulse );
-	stateA->angularVelocity = b3Sub( stateA->angularVelocity, b3MulMV( iA, b3Add( b3Cross( rA, linearImpulse ), angularImpulse ) ) );
-	stateB->linearVelocity = b3MulAdd( stateB->linearVelocity, mB, linearImpulse );
-	stateB->angularVelocity = b3Add( stateB->angularVelocity, b3MulMV( iB, b3Add( b3Cross( rB, linearImpulse ), angularImpulse ) ) );
+	if ( stateA->flags & b3_dynamicFlag )
+	{
+		stateA->linearVelocity = b3MulSub( stateA->linearVelocity, mA, linearImpulse );
+		stateA->angularVelocity =
+			b3Sub( stateA->angularVelocity, b3MulMV( iA, b3Add( b3Cross( rA, linearImpulse ), angularImpulse ) ) );
+	}
+
+	if ( stateB->flags & b3_dynamicFlag )
+	{
+		stateB->linearVelocity = b3MulAdd( stateB->linearVelocity, mB, linearImpulse );
+		stateB->angularVelocity =
+			b3Add( stateB->angularVelocity, b3MulMV( iB, b3Add( b3Cross( rB, linearImpulse ), angularImpulse ) ) );
+	}
 }
 
-void b3SolveMotorJoint( b3JointSim* base, b3StepContext* context )
+void b3SolveMotorJoint( b3JointSim* base, b3StepContext* context, bool useBias )
 {
 	B3_ASSERT( base->type == b3_motorJoint );
 
@@ -287,20 +348,20 @@ void b3SolveMotorJoint( b3JointSim* base, b3StepContext* context )
 	b3Vec3 vB = stateB->linearVelocity;
 	b3Vec3 wB = stateB->angularVelocity;
 
-	b3Quat quatA = b3MulQuat( stateA->deltaRotation, joint->frameA.q );
-	b3Quat quatB = b3MulQuat( stateB->deltaRotation, joint->frameB.q );
-
-	if ( b3DotQuat( quatA, quatB ) < 0.0f )
+	// angular spring (applied during solve only; dropped during relax so
+	// position bias never fights zero-bias relax contacts or damps momentum)
+	if ( useBias && joint->maxSpringTorque > 0.0f && joint->angularHertz > 0.0f )
 	{
-		// this keeps the rotation angle in the range [-pi, pi]
-		quatB = b3NegateQuat( quatB );
-	}
+		b3Quat quatA = b3MulQuat( stateA->deltaRotation, joint->frameA.q );
+		b3Quat quatB = b3MulQuat( stateB->deltaRotation, joint->frameB.q );
 
-	b3Quat relQ = b3InvMulQuat( quatA, quatB );
+		if ( b3DotQuat( quatA, quatB ) < 0.0f )
+		{
+			// this keeps the rotation angle in the range [-pi, pi]
+			quatB = b3NegateQuat( quatB );
+		}
 
-	// angular spring
-	if ( joint->maxSpringTorque > 0.0f && joint->angularHertz > 0.0f )
-	{
+		b3Quat relQ = b3InvMulQuat( quatA, quatB );
 		b3Quat targetQuat = b3Quat_identity;
 		b3Vec3 deltaRotation = b3DeltaQuatToRotation( relQ, targetQuat );
 		b3Vec3 c = b3Neg( b3RotateVector( quatA, deltaRotation ) );
@@ -347,8 +408,9 @@ void b3SolveMotorJoint( b3JointSim* base, b3StepContext* context )
 	b3Vec3 rA = b3RotateVector( stateA->deltaRotation, joint->frameA.p );
 	b3Vec3 rB = b3RotateVector( stateB->deltaRotation, joint->frameB.p );
 
-	// linear spring
-	if ( joint->maxSpringForce > 0.0f && joint->linearHertz > 0.0f )
+	// linear spring (applied during solve only; dropped during relax so
+	// position bias never fights zero-bias relax contacts or damps momentum)
+	if ( useBias && joint->maxSpringForce > 0.0f && joint->linearHertz > 0.0f )
 	{
 		b3Vec3 dcA = stateA->deltaPosition;
 		b3Vec3 dcB = stateB->deltaPosition;

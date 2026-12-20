@@ -1315,17 +1315,10 @@ pub fn collide_triangle_and_capsule(
 pub fn collide_triangle_and_hull(
     triangle_a: [Vec3; 3],
     hull_b: &Hull,
-    triangle_flags: i32,
     enable_speculative: bool,
 ) -> Result<LocalManifold> {
     callback_state::check_not_in_callback()?;
     validate_triangle("collide_triangle_and_hull.triangle_a", triangle_a)?;
-    if triangle_flags < 0 {
-        return Err(validation::invalid(
-            "collide_triangle_and_hull.triangle_flags",
-            InvalidValueReason::OutOfRange,
-        ));
-    }
     let mut cache: ffi::b3SATCache = unsafe { std::mem::zeroed() };
     collide(Transform::IDENTITY, |manifold, capacity| unsafe {
         ffi::b3CollideTriangleAndHull(
@@ -1334,7 +1327,6 @@ pub fn collide_triangle_and_hull(
             triangle_a[0].into_raw(),
             triangle_a[1].into_raw(),
             triangle_a[2].into_raw(),
-            triangle_flags,
             hull_b.as_ptr(),
             &mut cache,
             enable_speculative,
