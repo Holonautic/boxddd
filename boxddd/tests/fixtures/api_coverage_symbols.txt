@@ -660,6 +660,7 @@ b3World_GetProfile|safe|world|box3d.h|covered by current safe wrapper implementa
 b3World_GetRestitutionIterations|raw|world|box3d.h|upstream box3d.h symbol accessed via boxddd_sys::ffi until a safe wrapper is added
 b3World_GetRestitutionThreshold|safe|world|box3d.h|covered by current safe wrapper implementation
 b3World_GetSensorEvents|safe|world|box3d.h|covered by current safe wrapper implementation
+b3World_GetStaticProxyCount|safe|world|box3d.h|covered by current safe wrapper implementation
 b3World_GetUserData|raw|world|box3d.h|explicit unsafe boxddd::raw user-data boundary
 b3World_GetWorkerCount|safe|world|box3d.h|covered by current safe wrapper implementation
 b3World_IsContinuousEnabled|safe|world|box3d.h|covered by current safe wrapper implementation

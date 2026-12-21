@@ -5381,6 +5381,10 @@ unsafe extern "C" {
     pub fn b3World_GetCounters(worldId: b3WorldId) -> b3Counters;
 }
 unsafe extern "C" {
+    /// Get the number of proxies in the static broad-phase tree
+    pub fn b3World_GetStaticProxyCount(worldId: b3WorldId) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
     /// Get max capacity. This can be used with b3WorldDef to avoid run-time allocations and copies
     pub fn b3World_GetMaxCapacity(worldId: b3WorldId) -> b3Capacity;
 }

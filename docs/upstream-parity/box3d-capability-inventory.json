@@ -5956,6 +5956,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3World_GetStaticProxyCount",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3World_GetUserData",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -6236,5 +6245,5 @@
     }
   ],
   "schema_version": 1,
-  "upstream_commit": "89a21e5629f26a112c2469c3c9ca50aa2b3bdcab"
+  "upstream_commit": "8fc76d33dff7b6f33c88921480553a4f1c1eb776"
 }

@@ -107,6 +107,13 @@ impl World {
         }))
     }
 
+    /// Tries to return the number of proxies in the static broad-phase tree.
+    #[inline]
+    pub fn static_proxy_count(&self) -> Result<i32> {
+        let _call = self.enter_world_call()?;
+        Ok(unsafe { ffi::b3World_GetStaticProxyCount(self.raw()) })
+    }
+
     /// Tries to enable or disable sleeping for the entire world.
     pub fn enable_sleeping(&mut self, enabled: bool) -> Result<()> {
         let _call = self.enter_world_call()?;
