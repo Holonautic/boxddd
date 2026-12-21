@@ -2,7 +2,7 @@ schema_version = 1
 
 [upstream]
 repository = "https://github.com/Holonautic/box3d.git"
-commit = "deae21878aac88768b082e080dd7cb4d5e0dee32"
+commit = "efa530e8f6b0f539da3d236b81b740cdda8596e4"
 
 [vendor]
 root = "boxddd-sys/third-party/box3d"
@@ -116,6 +116,7 @@ paths = [
     "src/voxel.c",
     "src/voxel.h",
     "src/voxel_box.c",
+    "src/voxel_capsule.c",
     "src/voxel_contact.c",
     "src/voxel_internal.h",
     "src/voxel_pair.c",
@@ -169,11 +170,11 @@ inventory = "docs/upstream-parity/box3d-sample-inventory.json"
 inventory = "docs/upstream-parity/box3d-capability-inventory.json"
 
 [fingerprints]
-vendor = "37aff8193ef5d2b85d1215e85d8d1efb3769e2ee75518c72c7aeb6892b977b4d"
+vendor = "6f09a343c8be84332750260da62fb00f7399167c00c3a8598d749f0b6d36f394"
 headers = "1315ff675cde73805e31c2533791e664c588511e5f24395d6f3b37b31f2a3a0f"
 patches = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 bindings_default = "9299c297d1801994f3c1df390dba1b86f941ab586d46cde2d0a7fc6f453d6a0e"
 bindings_double = "5989dba006b40569f71317b31f1b3514b7bf97a8a6b68783b30bdef30fbdfa59"
-samples = "df2cada05d739df5e1fdbbf22b4b34c18fce4674da2a4eb300d9592c10fbfe3b"
+samples = "0957e8aad219a4ac39a8eaddd12f3c65f9b7e7bccba13762b45aeafd9b5d451b"
 capabilities = "efb34a014508b9f4ccdbf44456937c8a46d68b6b1458de55574895cbb1952d86"
-rust_contract = "3da0107b5117ca1fa39ae02cbf195b6d794b0cb0da5387fc5b67f54103a0421c"
+rust_contract = "0c8ef51fd168e6705de732b5198bdaeb405fd00712619ba8f6cda6665406ab49"
