@@ -2,8 +2,9 @@
 
 //! Bilateral screw-motion conservative advancement and EPA-free contact queries.
 
+use crate::Foundation;
 use crate::collision::ShapeProxy;
-use crate::core::validation;
+use crate::core::{callback_state, validation};
 use crate::error::Result;
 use crate::shapes::{Capsule, Hull, Sphere};
 use crate::types::{Transform, Vec3};
@@ -214,8 +215,10 @@ impl ShapeContactOutput {
 
 /// Evaluates `motion` at parameter `t >= 0` using exact exponential-map screw rotation.
 pub fn get_nonlinear_transform(motion: NonlinearMotion, t: f32) -> Result<Transform> {
+    callback_state::check_not_in_callback()?;
     motion.validate()?;
     validation::finite("nonlinear_transform.t", t)?;
+    let _call = Foundation::enter_transient_call()?;
     let raw_motion = motion.into_raw();
     Ok(Transform::from_raw(unsafe {
         ffi::b3GetNonlinearTransform(&raw_motion, t)
@@ -232,10 +235,12 @@ pub fn shape_cast_nonlinear_pair(
     target_distance: f32,
     stop_at_penetration: bool,
 ) -> Result<NonlinearCastOutput> {
+    callback_state::check_not_in_callback()?;
     motion_a.validate()?;
     motion_b.validate()?;
     validation::nonnegative("shape_cast_nonlinear.max_fraction", max_fraction)?;
     validation::nonnegative("shape_cast_nonlinear.target_distance", target_distance)?;
+    let _call = Foundation::enter_transient_call()?;
     let input = ffi::b3NonlinearCastPairInput {
         proxyA: proxy_a.raw(),
         proxyB: proxy_b.raw(),
@@ -261,10 +266,12 @@ pub fn voxel_cast_nonlinear(
     target_distance: f32,
     stop_at_penetration: bool,
 ) -> Result<NonlinearCastOutput> {
+    callback_state::check_not_in_callback()?;
     motion_a.validate()?;
     motion_b.validate()?;
     validation::nonnegative("voxel_cast_nonlinear.max_fraction", max_fraction)?;
     validation::nonnegative("voxel_cast_nonlinear.target_distance", target_distance)?;
+    let _call = Foundation::enter_transient_call()?;
     let raw_ma = motion_a.into_raw();
     let raw_mb = motion_b.into_raw();
     let raw_pb = proxy_b.raw();
@@ -289,11 +296,13 @@ pub fn shape_contact(
     transform_b: Transform,
     max_distance: f32,
 ) -> Result<ShapeContactOutput> {
+    callback_state::check_not_in_callback()?;
     geom_a.validate()?;
     geom_b.validate()?;
     validation::transform("shape_contact.transform_a", transform_a)?;
     validation::transform("shape_contact.transform_b", transform_b)?;
     validation::finite("shape_contact.max_distance", max_distance)?;
+    let _call = Foundation::enter_transient_call()?;
     let raw_a = geom_a.into_raw();
     let raw_b = geom_b.into_raw();
     Ok(ShapeContactOutput::from_raw(unsafe {
