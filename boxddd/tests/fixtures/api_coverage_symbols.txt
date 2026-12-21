@@ -249,6 +249,7 @@ b3GetMaxWorldCount|omitted|core|box3d.h|diagnostic global not part of the safe o
 b3GetMeshRestOffset|safe|core|constants.h|covered by current safe wrapper implementation
 b3GetMilliseconds|raw|base|base.h|native timer helper is platform-specific; Rust time APIs are preferred
 b3GetMillisecondsAndReset|raw|base|base.h|mutable native timer helper owns hidden timing state
+b3GetNonlinearTransform|safe|collision|collision.h|nonlinear::get_nonlinear_transform evaluates exact exponential-map screw motion
 b3GetScaledLinearSlop|raw|core|constants.h|macro backing getter for B3_LINEAR_SLOP; use collision_tolerances for meters
 b3GetScaledMeshRestOffset|raw|core|constants.h|macro backing getter for B3_MESH_REST_OFFSET; use collision_tolerances for meters
 b3GetScaledSpeculativeDistance|raw|core|constants.h|macro backing getter for B3_SPECULATIVE_DISTANCE; use collision_tolerances for meters
@@ -465,8 +466,10 @@ b3ShapeCastCompound|safe|collision|collision.h|covered by current safe wrapper i
 b3ShapeCastHeightField|safe|collision|collision.h|covered by current safe wrapper implementation
 b3ShapeCastHull|safe|collision|collision.h|covered by current safe wrapper implementation
 b3ShapeCastMesh|safe|collision|collision.h|covered by current safe wrapper implementation
+b3ShapeCastNonlinearPair|safe|collision|collision.h|nonlinear::shape_cast_nonlinear_pair runs bilateral screw-motion CA
 b3ShapeCastSphere|safe|collision|collision.h|covered by current safe wrapper implementation
 b3ShapeCastVoxel|safe|collision|collision.h|covered by current safe wrapper implementation
+b3ShapeContact|safe|collision|collision.h|nonlinear::shape_contact computes EPA-free separated and deep contact
 b3ShapeDistance|safe|collision|collision.h|covered by current safe wrapper implementation
 b3Shape_ApplyBuoyancy|safe|shape|box3d.h|covered by current safe wrapper implementation
 b3Shape_ApplyWind|safe|shape|box3d.h|covered by current safe wrapper implementation
@@ -567,6 +570,7 @@ b3TireJoint_SetContact|raw|joint|box3d.h|upstream box3d.h symbol accessed via bo
 b3UnpackVoxelHit|safe|collision|collision.h|covered by current safe wrapper implementation
 b3ValidateCompound|raw|collision|collision.h|upstream collision.h symbol accessed via boxddd_sys::ffi until a safe wrapper is added
 b3ValidateReplay|safe|recording|box3d.h|covered by current safe wrapper implementation
+b3VoxelCastNonlinear|safe|collision|collision.h|nonlinear::voxel_cast_nonlinear runs coalesced voxel bilateral screw-motion CA
 b3VoxelData_FillBox|safe|geometry_resources|collision.h|covered by current safe wrapper implementation
 b3VoxelData_FillBoxes|safe|geometry_resources|collision.h|VoxelData::fill_boxes batch-fills half-open boxes once
 b3VoxelData_GetCell|safe|geometry_resources|collision.h|covered by current safe wrapper implementation

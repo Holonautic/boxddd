@@ -16,18 +16,18 @@ The fixture proves that every upstream symbol has an explicit classification. It
 
 ## Current Snapshot
 
-The current fixture classifies 685 unique upstream `B3_API` functions:
+The current fixture classifies 689 unique upstream `B3_API` functions:
 
 | Status | Count | Typical areas |
 |---|---:|---|
-| `safe` | 572 | explicit Foundation configuration, world lifecycle and advancement-aware stepping, body runtime, body/shape scoped queries, dynamic tree, mover collision, explosions, shape creation and runtime introspection, compound/mesh/height-field authoring, query, byte ownership transfer, and readback, owned/transactional/scoped shape event/contact/sensor readback, contact data, hull cloning and box scaling, advanced standalone collision, joints, world queries, debug draw, recording/replay, safe recording load, deterministic math helpers, core math/value validation |
+| `safe` | 576 | explicit Foundation configuration, world lifecycle and advancement-aware stepping, body runtime, body/shape scoped queries, dynamic tree, mover collision, explosions, shape creation and runtime introspection, compound/mesh/height-field authoring, query, byte ownership transfer, and readback, owned/transactional/scoped shape event/contact/sensor readback, contact data, hull cloning and box scaling, advanced standalone collision, nonlinear screw-motion casts and EPA-free contact queries, joints, world queries, debug draw, recording/replay, safe recording load, deterministic math helpers, core math/value validation |
 | `raw` | 106 | allocator/assert/log hooks, timers/sleep/hash, explicit `boxddd::raw` user data, file-backed dynamic tree or height-field helpers, native recording save helper, low-level debug graph color helper |
 | `omitted` | 7 | global world-count diagnostics and redundant body/shape/joint world-handle getters that do not fit the safe ownership model |
 | `deferred` | 0 | no current upstream `B3_API` symbols remain in the deferred bucket |
 
 Counts are intentionally checked by tests instead of maintained only in prose. When the fixture changes, update this snapshot in the same commit.
 
-Safe wrapper coverage is 572 of 685 public `B3_API` symbols, or about 84%.
+Safe wrapper coverage is 576 of 689 public `B3_API` symbols, or about 84%.
 The remaining 113 symbols are not unplanned API gaps: they are classified as
 explicit raw interop or intentionally omitted from the safe ownership model.
 

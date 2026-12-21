@@ -23,6 +23,7 @@ joints/revolute.rs | world-owner
 joints/spherical.rs | world-owner
 joints/wheel.rs | world-owner
 joints/world_api.rs | world-owner
+nonlinear.rs | transient
 query.rs | caller-scoped,world-owner
 raw.rs | world-owner
 recording.rs | attachment-or-storage-cleanup,caller-scoped,retained-owner-cleanup,transient,world-owner

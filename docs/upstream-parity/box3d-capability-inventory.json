@@ -2257,6 +2257,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3GetNonlinearTransform",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3GetScaledLinearSlop",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -4201,6 +4210,15 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3ShapeCastNonlinearPair",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3ShapeCastSphere",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -4211,6 +4229,15 @@
     },
     {
       "name": "b3ShapeCastVoxel",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3ShapeContact",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -4615,15 +4642,6 @@
       "wasm_source_double": "required-supported"
     },
     {
-      "name": "b3ShareVoxelData",
-      "native_default": "required-supported",
-      "native_double": "required-supported",
-      "wasm_provider_default_symbol": "required-supported",
-      "wasm_provider_double_symbol": "intentionally-unsupported",
-      "wasm_source_default": "required-supported",
-      "wasm_source_double": "required-supported"
-    },
-    {
       "name": "b3Shape_SetHull",
       "native_default": "required-supported",
       "native_double": "required-supported",
@@ -4688,6 +4706,15 @@
     },
     {
       "name": "b3Shape_SetUserData",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3ShareVoxelData",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -5119,7 +5146,25 @@
       "wasm_source_double": "required-supported"
     },
     {
+      "name": "b3VoxelCastNonlinear",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
       "name": "b3VoxelData_FillBox",
+      "native_default": "required-supported",
+      "native_double": "required-supported",
+      "wasm_provider_default_symbol": "required-supported",
+      "wasm_provider_double_symbol": "intentionally-unsupported",
+      "wasm_source_default": "required-supported",
+      "wasm_source_double": "required-supported"
+    },
+    {
+      "name": "b3VoxelData_FillBoxes",
       "native_default": "required-supported",
       "native_double": "required-supported",
       "wasm_provider_default_symbol": "required-supported",
@@ -6191,5 +6236,5 @@
     }
   ],
   "schema_version": 1,
-  "upstream_commit": "1e043361ed904cbeb011956093eef9eeeeeba4e6"
+  "upstream_commit": "691c2db6d7e70e4ebafca4b7ef61833b74b9eb4e"
 }

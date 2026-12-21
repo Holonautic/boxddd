@@ -76,6 +76,8 @@ pub mod events;
 mod interop;
 #[doc = "Joint definitions and joint-specific world APIs."]
 pub mod joints;
+#[doc = "Bilateral screw-motion conservative advancement and EPA-free contact queries."]
+pub mod nonlinear;
 #[doc = "Common imports for applications using `boxddd`."]
 pub mod prelude;
 #[doc = "World, body, shape, and tree query result types."]
@@ -135,6 +137,10 @@ pub use joints::{
     DistanceJointDef, FilterJointDef, JointTuning, JointType, MotionLockJointDef, MotorJointDef,
     ParallelJointDef, PrismaticJointDef, RevoluteJointDef, SphericalJointDef, TireJointDef,
     WeldJointDef, WheelJointDef,
+};
+pub use nonlinear::{
+    ContactGeom, NonlinearCastOutput, NonlinearMotion, ShapeContactOutput,
+    get_nonlinear_transform, shape_cast_nonlinear_pair, shape_contact, voxel_cast_nonlinear,
 };
 pub use query::{
     BodyCastHit, BodyClosestPoint, MoverPlane, QueryFilter, QueryHit, RayHit, ShapeRayHit,

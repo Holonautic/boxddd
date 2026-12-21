@@ -2204,6 +2204,58 @@ pub struct b3TOIOutput {
  to prevent tunneling.*/
     pub usedFallback: bool,
 }
+/** Constant linear + angular rigid motion over t >= 0:
+ q(t) = exp(0.5 * angularVelocity * t) * start.q
+ p(t) = start.p + linearVelocity * t + Rotate(start.q, localCenter) - Rotate(q(t), localCenter)*/
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3NonlinearMotion {
+    ///< Pose at t = 0
+    pub start: b3Transform,
+    ///< Local pivot (center of mass) in shape frame
+    pub localCenter: b3Vec3,
+    ///< World translation per unit t
+    pub linearVelocity: b3Vec3,
+    ///< World axis * radians per unit t
+    pub angularVelocity: b3Vec3,
+}
+/// Input for bilateral screw-motion conservative advancement between two convex shape proxies.
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3NonlinearCastPairInput {
+    pub proxyA: b3ShapeProxy,
+    pub proxyB: b3ShapeProxy,
+    pub motionA: b3NonlinearMotion,
+    pub motionB: b3NonlinearMotion,
+    pub maxFraction: f32,
+    ///< Extra clearance beyond proxyA.radius + proxyB.radius (>= 0)
+    pub targetDistance: f32,
+    pub stopAtPenetration: bool,
+}
+/// Output from bilateral screw-motion conservative advancement.
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3NonlinearCastOutput {
+    ///< World hit point on A at fraction
+    pub pointA: b3Vec3,
+    ///< World hit point on B at fraction
+    pub pointB: b3Vec3,
+    ///< Shape-A local witness point
+    pub localPointA: b3Vec3,
+    ///< Shape-B local witness point
+    pub localPointB: b3Vec3,
+    ///< World outward unit normal on A (pointing A -> B)
+    pub normalA: b3Vec3,
+    ///< World outward unit normal on B (pointing B -> A, = -normalA)
+    pub normalB: b3Vec3,
+    pub fraction: f32,
+    pub iterations: ::std::os::raw::c_int,
+    ///< Packed voxel cell+face when target is b3VoxelData, else -1
+    pub triangleIndex: ::std::os::raw::c_int,
+    ///< Compound child index when target is b3CompoundData, else 0
+    pub childIndex: ::std::os::raw::c_int,
+    pub hit: bool,
+}
 /** A node in the dynamic tree. Siblings sit together at an even index so two nodes fit in
  a 64 byte cache line. The root is at index zero and index one always empty.*/
 #[repr(C)]
@@ -2995,6 +3047,45 @@ pub struct b3VoxelData {
     pub bricksAlignPad: ::std::os::raw::c_int,
     pub refCount: ::std::os::raw::c_int,
     pub shapeCount: ::std::os::raw::c_int,
+}
+pub const b3ContactGeomType_b3_contactGeomSphere: b3ContactGeomType = 0;
+pub const b3ContactGeomType_b3_contactGeomCapsule: b3ContactGeomType = 1;
+pub const b3ContactGeomType_b3_contactGeomBox: b3ContactGeomType = 2;
+pub const b3ContactGeomType_b3_contactGeomHull: b3ContactGeomType = 3;
+pub const b3ContactGeomType_b3_contactGeomVoxel: b3ContactGeomType = 4;
+/** Geometry discriminant for b3ShapeContact.
+ @ingroup collision*/
+pub type b3ContactGeomType = ::std::os::raw::c_uint;
+/** Lightweight descriptor for EPA-free separated and deep-penetration contact queries.
+ @ingroup collision*/
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3ContactGeom {
+    pub type_: b3ContactGeomType,
+    pub sphere: b3Sphere,
+    pub capsule: b3Capsule,
+    ///< Half extents for box / inner half extents for rounded box
+    pub boxHalf: b3Vec3,
+    ///< Border radius (0 for sharp box, > 0 for rounded box)
+    pub boxRadius: f32,
+    pub hull: *const b3HullData,
+    pub voxel: *const b3VoxelData,
+}
+/** Output from b3ShapeContact. Normal points from geomA to geomB; distance is negative when overlapping.
+ @ingroup collision*/
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct b3ShapeContactOutput {
+    ///< World witness point on A
+    pub pointA: b3Vec3,
+    ///< World witness point on B
+    pub pointB: b3Vec3,
+    ///< Unit outward normal on A (pointing A -> B)
+    pub normalA: b3Vec3,
+    ///< Signed distance (negative when penetrating)
+    pub distance: f32,
+    ///< True when distance <= maxDistance
+    pub hit: bool,
 }
 /// Data used to create a height field. No pointers are held to this data.
 #[repr(C)]
@@ -4270,7 +4361,8 @@ unsafe extern "C" {
     );
 }
 unsafe extern "C" {
-    /** Fill a batch of half-open boxes, updating brick flags and tightLocalAABB once.
+    /** Fill a batch of half-open boxes clamped to [-1, cellCount + 1), refreshing brick flags
+ and tightLocalAABB once for the entire batch.
  Not safe concurrently with readers or other writers on the same b3VoxelData instance.*/
     pub fn b3VoxelData_FillBoxes(
         data: *mut b3VoxelData,
@@ -4619,6 +4711,45 @@ unsafe extern "C" {
  non-tunneling collisions. If you change the time interval, you should call this function
  again.*/
     pub fn b3TimeOfImpact(input: *const b3TOIInput) -> b3TOIOutput;
+}
+unsafe extern "C" {
+    /// Evaluate a constant linear and angular screw motion at parameter t >= 0.
+    pub fn b3GetNonlinearTransform(
+        motion: *const b3NonlinearMotion,
+        t: f32,
+    ) -> b3Transform;
+}
+unsafe extern "C" {
+    /** Bilateral screw-motion conservative advancement between two convex shape proxies.
+ Zero heap allocations. Returns hit = true with fraction in [0, maxFraction] on impact.*/
+    pub fn b3ShapeCastNonlinearPair(
+        input: *const b3NonlinearCastPairInput,
+    ) -> b3NonlinearCastOutput;
+}
+unsafe extern "C" {
+    /** Bilateral screw-motion conservative advancement between a moving or static voxel grid (A)
+ and a moving convex shape proxy (B). Uses coalesced 32x32 exposed face quads, mid-arc
+ rotational bow bounds, and 1-cell halo Voronoi seam filtering. Zero heap allocations.*/
+    pub fn b3VoxelCastNonlinear(
+        dataA: *const b3VoxelData,
+        motionA: *const b3NonlinearMotion,
+        proxyB: *const b3ShapeProxy,
+        motionB: *const b3NonlinearMotion,
+        maxFraction: f32,
+        targetDistance: f32,
+        stopAtPenetration: bool,
+    ) -> b3NonlinearCastOutput;
+}
+unsafe extern "C" {
+    /** Unified separated and deep-penetration contact query (zero EPA, zero heap allocations).
+ Normal points from geomA to geomB; distance is negative when penetrating.*/
+    pub fn b3ShapeContact(
+        geomA: *const b3ContactGeom,
+        transformA: b3Transform,
+        geomB: *const b3ContactGeom,
+        transformB: b3Transform,
+        maxDistance: f32,
+    ) -> b3ShapeContactOutput;
 }
 unsafe extern "C" {
     /// Collide two spheres.

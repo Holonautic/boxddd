@@ -2,7 +2,7 @@ schema_version = 1
 
 [upstream]
 repository = "https://github.com/Holonautic/box3d.git"
-commit = "d73b0ee380d20d0d6c9aadf387d69f5e7d43c54b"
+commit = "691c2db6d7e70e4ebafca4b7ef61833b74b9eb4e"
 
 [vendor]
 root = "boxddd-sys/third-party/box3d"
@@ -71,6 +71,7 @@ paths = [
     "src/mover_joint.c",
     "src/name_cache.c",
     "src/name_cache.h",
+    "src/nonlinear_cast.c",
     "src/parallel_for.c",
     "src/parallel_for.h",
     "src/parallel_joint.c",
@@ -119,6 +120,7 @@ paths = [
     "src/voxel_capsule.c",
     "src/voxel_contact.c",
     "src/voxel_internal.h",
+    "src/voxel_mover.c",
     "src/voxel_pair.c",
     "src/voxel_query.c",
     "src/weld_joint.c",
@@ -170,11 +172,11 @@ inventory = "docs/upstream-parity/box3d-sample-inventory.json"
 inventory = "docs/upstream-parity/box3d-capability-inventory.json"
 
 [fingerprints]
-vendor = "2378f95a96786d7e39665aab5910215542a773bd4d68fd58d092c64248a51783"
-headers = "1315ff675cde73805e31c2533791e664c588511e5f24395d6f3b37b31f2a3a0f"
+vendor = "b5c674149a3476a76e59a87becac86b98eb283387ed4b126b791bc363c623d74"
+headers = "9e46c6b78a2e4d9ac632c105f7ff331435feca9d47ee3e7b5b00ed247f6c4049"
 patches = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-bindings_default = "9299c297d1801994f3c1df390dba1b86f941ab586d46cde2d0a7fc6f453d6a0e"
-bindings_double = "5989dba006b40569f71317b31f1b3514b7bf97a8a6b68783b30bdef30fbdfa59"
-samples = "5891d2010e6cc0ceb7f984b2a093e1fac447a9897dbd27a9fafd53277fa27420"
-capabilities = "efb34a014508b9f4ccdbf44456937c8a46d68b6b1458de55574895cbb1952d86"
-rust_contract = "f15b0b3747fe4b39261e4b0dba7ea9b9d7fa77ac7f18f47bf8a0b95d56bd0493"
+bindings_default = "c4fe699cbcda4d2bdecaaa8ffe231cda36219c2dad08f41f1b7a6c69f55a9443"
+bindings_double = "90ba8b614f8ed8aaee004edf81af9861639e4a055b4994ecafb41d15ccd2d1ef"
+samples = "d17f6113f142cdcab62922904e6a1e9b1f00bcefe432d4fd20ca2266944a4d71"
+capabilities = "1a1c02ee8056df49c47ceb783e2e0e3ff16b188ff4f9e02fb63871e9eae8b4f9"
+rust_contract = "f0a38f4c406076a35054f6e7527281f4ed54d6bd009a50a0b4477625a9374291"
